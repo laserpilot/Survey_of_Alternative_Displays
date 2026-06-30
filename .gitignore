@@ -1,1 +1,8 @@
 .DS_Store
+
+# Node tooling / dependencies
+node_modules/
+package-lock.json
+
+# Editor
+.vscode/
