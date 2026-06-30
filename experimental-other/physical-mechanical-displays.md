@@ -112,6 +112,36 @@ Ferrofluid displays use a material called ferrofluid (typically a mix of oil and
 Ferror-V Ferrofluid display
 {% endembed %}
 
+### Magnetophoretic Displays
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+The Magna Doodle mechanism: iron particles suspended in a gel are dragged to the surface by a magnetic stylus (or an array of magnets) and stay put until erased. Also used in reusable magnetic signage and labels. Distinct from [ferrofluid](#ferrofluid-displays) — here the particles are held in a viscous medium and form persistent marks rather than flowing shapes.
+
+* **To add:** Magna Doodle teardown, commercial magnetophoretic signage/label products, addressable magnetic-pixel experiments.
+
+### Pinscreen / Pin-Art (Shadow & Relief)
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+The pushpin desk toy and Alexeieff & Parker's animation **pinscreen** — an image formed by pins sliding to different depths, read as *shadow and relief* under raking light. Mechanically related to actuated haptic surfaces (inFORM) and refreshable tactile displays, but the image here is passive/light-based rather than driven per-pin.
+
+* **To add:** Alexeieff–Parker pinscreen animation history, pin-art toy, any motorized/addressable pinscreen art pieces. Cross-link [Refreshable Tactile & Braille](../non-visual/refreshable-tactile-and-braille.md).
+
+### Cymatics / Chladni Plates
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+Sound used to form images: vibrating a plate or fluid at specific frequencies pushes sand or particles into standing-wave (Chladni) patterns. Very art-adjacent; the "image" is a physical consequence of resonance.
+
+* **To add:** Chladni plate basics, cymatics art installations, audio-reactive fluid/particle pieces.
+
 ### See also:
 
 * Fluid Reality:  [https://www.fluidreality.com/](https://www.fluidreality.com/) - this is more of a haptic sensing device, but seems like it has potential from a display perspective as well.

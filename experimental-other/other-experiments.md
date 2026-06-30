@@ -11,6 +11,7 @@
 * Phases Mirror Display
 * Optical Trap Display
 * Robotics and Displays
+* Shadow / Occlusion Displays
 
 ### Light Leaks
 
@@ -78,6 +79,17 @@ And while the below project from Bot and Dolly is really a projection mapping ex
 {% embed url="https://vimeo.com/75361102" %}
 Box by Bot and Dolly
 {% endembed %}
+
+### Shadow / Occlusion Displays
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+Displays where the image is made from the **absence** of light rather than its emission — programmable louvers, shutters, or moving occluders that cast controlled shadows from a fixed light source. The "pixel" is a blocked ray.
+
+* **To add:** kinetic louver/shutter façades, sundial- and shadow-art installations (cross-link the sunlight/Lemercier items in the [2026 notes](../2026_update_notes.md)), any addressable-shadow research.
+
 
 
 

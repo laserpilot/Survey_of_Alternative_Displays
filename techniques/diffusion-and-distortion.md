@@ -80,6 +80,16 @@ Some companies have explored doing diffusion through very thin wood panels, such
 plyLight
 {% endembed %}
 
+### Edge-lit / Laser-engraved Acrylic
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+Light is piped into the edge of a clear acrylic sheet via total internal reflection; wherever the acrylic is engraved or etched, the light scatters out and that mark glows. Cheap and common in signage, awards, and art — and a close cousin of the fiber-optic/acrylic redirection tricks above. Stacking multiple engraved layers, each edge-lit in a different color, gives a crude volumetric/depth effect.
+
+* **To add:** edge-lit signage examples, layered multi-plane acrylic pieces, laser-engraving + LED-strip fabrication notes.
+
 ### Others
 
 [Red Paper Heart's Expression Wall](https://redpaperheart.com/work/expressionwall)

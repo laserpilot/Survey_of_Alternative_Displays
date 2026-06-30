@@ -50,3 +50,14 @@ Sped up video of a flower using colored E-Ink
 
 {% embed url="https://vimeo.com/172943345?embedded=true&owner=13001484&source=video_title" %}
 
+### Structural / Photonic Color
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+A reflective cousin of E-Ink where color comes from **nanostructure rather than pigment** — the same physics as butterfly wings and chameleon skin. Photonic-crystal "e-paper" tunes the spacing of microscopic structures to reflect specific wavelengths, producing color without dyes, ideally with E-Ink's sunlight-readable, low-power qualities.
+
+* **To add:** photonic-crystal display research, chameleon-/structural-color "e-paper" prototypes, how it compares to color E-Ink (Kaleido / Advanced Color ePaper).
+
+

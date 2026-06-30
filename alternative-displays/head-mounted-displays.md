@@ -38,3 +38,16 @@ Other Links:
 
 * [TV Helmet](https://www.vintag.es/2019/05/tv-helmet-by-walter-pichler.html)
 * [MicroOLED](https://microoled.net/) for very tiny (<10mm) but high resolution displays - primarily for near eye viewing
+
+### Near-Eye Beyond the Headset
+
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+A few near-eye approaches are mechanistically distinct from the panel-plus-optics headsets above and are worth breaking out:
+
+* **Retinal projection / Virtual Retinal Display (VRD)** — scans a low-power laser *directly onto the retina*, with no panel or screen at all. The image exists only on the back of your eye. *(To add: VRD history, current laser-beam-scanning AR efforts.)*
+* **Smart contact-lens displays** — Mojo Vision and kin: a micro-display built into a contact lens. *(To add: current status, power/optics challenges.)*
+* **HUDs / optical combiners** — windshield and aviation reflectors that overlay imagery on a transparent combiner. Closely related to [Pepper's Ghost](../techniques/peppers-ghost.md); decide whether it lives here or there. *(To add: automotive AR HUDs, aviation HUD lineage.)*
+

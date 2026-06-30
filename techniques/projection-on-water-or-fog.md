@@ -44,7 +44,15 @@ This is a specialized example using high speed projection and a special way of m
 "drop" by annolab
 {% endembed %}
 
+### Valved Water-Drop Curtains ("Graphical Waterfalls")
 
+{% hint style="warning" %}
+🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
+{% endhint %}
+
+An important distinction from the water *screens* above: here nothing is projected. A row of rapidly switching valves releases water drops in timed patterns so that falling text and graphics form *in the curtain itself* — **the water is the pixel.** Common in malls, casinos, and trade-show features.
+
+* **To add:** commercial graphical-waterfall/digital-water-curtain vendors, resolution/valve-timing notes, art installations using the technique.
 
 See also:
 

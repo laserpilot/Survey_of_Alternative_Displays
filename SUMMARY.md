@@ -1,7 +1,7 @@
 # Table of contents
 
-* [Survey of Alternative Displays - 2024 Update Notes](README.md)
-* [2022 Update Notes](2022\_update\_notes.md)
+* [Survey of Alternative Displays](README.md)
+* [2026 Update Notes](2026\_update\_notes.md)
 * [Introduction](Introduction.md)
 * [Outline](outline.md)
 
@@ -24,6 +24,7 @@
 * [Light-field Displays](alternative-displays/light-field-displays.md)
 * [Head Mounted Displays](alternative-displays/head-mounted-displays.md)
 * [Circular and Non Rectangular](alternative-displays/circular-and-non-rectangular.md)
+* [Optical Holography (Actual Holograms)](alternative-displays/optical-holography.md)
 
 ## Techniques
 
@@ -47,12 +48,23 @@
 * [Acoustic Levitation Display](experimental-other/acoustic-levitation.md)
 * [Plasma Combustion](experimental-other/plasma-combustion.md)
 * [High Refresh Rate Displays](experimental-other/high-refresh-rate-displays.md)
+* [Living / Biological Displays](experimental-other/living-biological-displays.md)
 * [Other Experiments](experimental-other/other-experiments.md)
+
+## Non-visual / Multisensory Displays
+
+* [Overview](non-visual/overview.md)
+* [Refreshable Tactile & Braille Displays](non-visual/refreshable-tactile-and-braille.md)
+* [Sensory Substitution](non-visual/sensory-substitution.md)
+* [Direct-to-Neural Displays](non-visual/direct-to-neural.md)
+* [Sound, Smell & Taste](non-visual/sound-smell-and-taste.md)
 
 ## Legacy
 
 * [Overview](legacy/overview.md)
 * [Cathode Ray Tube](legacy/cathode-ray-tube.md)
+* [Vacuum Fluorescent Display (VFD)](legacy/vacuum-fluorescent-display.md)
+* [Mechanical Television / Nipkow Disk](legacy/mechanical-television.md)
 * [Eggcrate and other Numeric Displays](legacy/eggcrate-and-other-numeric-displays.md)
 * [Glasses-enabled 3D](legacy/glasses-enabled-3d.md)
 * [Pyrotechnics and Other Curiosities](legacy/pyrotechnics-and-other-curiosities.md)
@@ -70,3 +82,8 @@
 * [LCD Polarizer Removal](appendix/lcd-polarizer-removal.md)
 * [DIY Transparent Screens](appendix/diy-transparent-screens.md)
 * [Acknowledgements and Additional References](appendix/acknowledgements-and-additional-references.md)
+
+## Version Notes (Archive)
+
+* [2024 Update Notes](version-notes/2024-update-notes.md)
+* [2022 Update Notes](version-notes/2022-update-notes.md)

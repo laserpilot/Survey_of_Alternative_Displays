@@ -1,4 +1,4 @@
-# Survey of Alternative Displays - 2024 Update Notes
+# Survey of Alternative Displays
 
 <figure><img src=".gitbook/assets/2024_update.jpeg" alt=""><figcaption></figcaption></figure>
 
@@ -18,86 +18,9 @@ If your project or image is featured here and you would prefer me to remove it, 
 🧭 **Explore [The Display Atlas](https://laserpilot.github.io/Survey_of_Alternative_Displays/comparison-tool/)** — an interactive companion that maps the displays in this survey by their real-world strengths (daylight readability, scale, transparency, 3D-ness, cost, and more) across four lenses: a comparison matrix, a trade-off explorer, a map of "display-space," and guided stories. Pair it with the [Interactive Installation Multitool](https://laserpilot.github.io/interactive-installation-multitool/) for the practical install specs — screen height, sizing, ADA.
 {% endhint %}
 
-## To add: 2025 and beyond:
-
-* Categories of things to add in various spots that haven't been formally added:
-  * [Looking Glass HLD/Hololuminescent displays](https://lookingglassfactory.com/hld-overview)
-  * [UV Laser + Photochromic experiments](https://www.youtube.com/shorts/p3UjDfOuLIo)
-  * [Liminal space polarized LED](https://liminal.space/)/3d led displays
-  * [Montebello lens screen](https://www.tiktok.com/@gallery_98/video/7330790085803265323)
-  * [Sony transparent display](https://www.sony.com/en/SonyInfo/research/technologies/transparent_display/) - cylindrical
-  * [Micro LED transparent displays](https://www.engadget.com/samsung-debuts-the-worlds-first-transparent-microled-screen-at-ces-2024-042634398.html)
-  * [Projectors with polarizers removed](https://www.nendo.jp/en/works/uncovered-skies/)
-  * [Pyrodrones](https://www.livedesignonline.com/gear/verge-aero-presents-first-public-pyrodrone-show-americas?utm_medium=email\&utm_source=nl\&utm_campaign=LDI-NL-Live+Design+Wire\&oly_enc_id=9996A5331167D6T) (drones with fireworks)
-  * [Sunlight driven and sustainable displays](https://www.designboom.com/art/pierre-brault-pop-sundial-installations-urban-spaces-10-20-2022/) (and add Joanie Lemercier's work too)
-  * [Acoustic levitation addition](https://www.acoustofab.co.uk/)
-  * [Meta Ray-ban Display](https://www.meta.com/ai-glasses/meta-ray-ban-display-shiny-sand-transitions-and-neural-band-sand/)
-  * [Vacuum microfluidic multiplexing display](https://www.youtube.com/watch?v=VZ2ZcOzLnGg)
-
-## Added in 2024:
-
-* Recategorize:
-  * ✅ Need to change Lightfield category to capture things like autostereoscopic lenticular and multiview. Need to move Looking Glass
-  * ✅ Might need to update "Volumetric" to be things like swept volume
-* Add sections on:
-  * ✅ What is a "display"?
-  * (not in yet) How do I find the right kind of display for my use case? What environmental factors make some displays a better use than others? Perhaps a display matrix with different conditions that are highlighted?
-  * ✅Anaglyph glasses? Chromadepth?
-  * (not in yet) Depth cues? (already in Misleading terms, but could be broken out more)
-  * ✅What are qualities of an ideal display?
-  * ✅What is the promise of a holographic display?
-  * ✅Add Circular or Non Rectangular display category
-* Displays or companies to add:
-  * ✅ JDI 8K Light Field Display from 2019
-  * ✅ Projection Scrim:
-    * ✅ Hologauze
-    * ✅ Carbon Black
-  * ✅ Multiview:
-    * ✅ Real Fiction Multiview
-    * ✅ USC Multiview with 72 projectors
-  * Head Mounted displays
-    * ✅ SWave (could also be considered experimental)
-  * Kinetic:
-    * ✅ PJ-Link 3D LED TV Display - actuated LED panels
-  * ✅ Autostereoscopic
-    * ✅ Seecubic
-    * ✅Lightspace Technologies
-    * ✅ Sony Spatial Reality
-    * ✅ Dimenco (Leia?)
-  * ✅ Light Field or Field of Light Displays:
-    * ✅ Avalon Holographics
-  * Swept Volume
-    * ✅[USC Rotating Display](https://www.youtube.com/watch?v=8gvPS1m40gw\&t=55s)
-    * ✅Mini volumetric - [https://youtu.be/HKpBhE7QVAI?si=4uf6Si9HyYOtIBYa](https://youtu.be/HKpBhE7QVAI?si=4uf6Si9HyYOtIBYa)
-  * Optical/peppers ghost
-    * ✅ ASKA3D
-  * Kinetic:
-    * [https://www.fluidreality.com/](https://www.fluidreality.com/)
-    * ✅ Pj Link mechanical (didnt add all of these, but most):
-      * [https://www.youtube.com/watch?v=CNYp\_R1sriw](https://www.youtube.com/watch?v=CNYp_R1sriw)
-        * [https://www.youtube.com/watch?v=19l453Vj\_60](https://www.youtube.com/watch?v=19l453Vj_60)
-        * Wayfinding leds: [https://www.youtube.com/shorts/\_tWAruYoVHc](https://www.youtube.com/shorts/_tWAruYoVHc)
-        * Mechanical overview: [https://www.youtube.com/watch?v=Swt6U6aD2OY](https://www.youtube.com/watch?v=Swt6U6aD2OY)
-  * Not sure of category:
-    * Pacific Light and Hologram (not sure what they do, just heard of them in passing)
-    * ✅ [KentOptronics Switchable LCD](https://www.youtube.com/watch?v=0DfhrjpF9Gg) transparent mirror and [other products](https://www.kentoptronics.com/transparent.html)
-    * ✅[MicroOLED](https://microoled.net)
-    * [VividQ](https://www.vividq.com)
-    * ✅ [Liminal Space](https://patents.google.com/patent/US8542270B2/en)
-    * ✅ DoMoCo drone: [https://www.docomo.ne.jp/english/info/media\_center/pr/2021/1112\_01.html](https://www.docomo.ne.jp/english/info/media_center/pr/2021/1112_01.html)
-*   Added:
-
-    * ✅JDI Rælclear to transparent LCD section
-    * ✅Transparent OLED with black pixels [https://www.flatpanelshd.com/news.php?subaction=showfull\&id=1673336078](https://www.flatpanelshd.com/news.php?subaction=showfull\&id=1673336078)
-    * ✅Nixie tubes to vintage area?
-    * ✅UV activated materials (photochromic pigments and paints) to light activated surfaces
-    * ✅Rollable LG tv to flexible displays
-    * ✅Royole Flexible tree display and flexible panels - https://global.royole.com/us/rotree
-    * ✅Hologauze, Holonet, and Carbon Black to Transparent Projection
-    * ✅One Plane Displays or projection displays: [https://www.industrialalchemy.org/articleview.php?item=511](https://www.industrialalchemy.org/articleview.php?item=511)
-    * ✅Stacked RGB pixels: [https://news.mit.edu/2023/vertical-stacked-color-microscopic-leds-0201](https://news.mit.edu/2023/vertical-stacked-color-microscopic-leds-0201)
-
-    ####
+{% hint style="warning" %}
+📝 **Changelog & to-do:** What's new, what's planned, and the running list of displays/categories still to add all live in the **[2026 Update Notes](2026_update_notes.md)** — the active changelog. Earlier cycles are archived in [Version Notes](version-notes/) ([2024](version-notes/2024-update-notes.md), [2022](version-notes/2022-update-notes.md)). Spot something missing? Add it to the 2026 notes or open a pull request.
+{% endhint %}
 
 ### Notes on Contributing Updates
 
