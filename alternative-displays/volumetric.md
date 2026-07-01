@@ -105,7 +105,7 @@ There are also many [pieces](http://random-international.com/work/future-self/) 
 LEDPulse Dragon
 {% endembed %}
 
-![LEDPulse Dragon O Display system with volumetric LED's](../.gitbook/assets/5e8cd4a4af937369148b2f0e\_WEBSiTE%20LEDPULSE%20.jpg)
+![LEDPulse Dragon O Display system with volumetric LED's](../.gitbook/assets/5e8cd4a4af937369148b2f0e\_WEBSITE\_LEDPULSE.jpg)
 
 ### Other DIY Approaches
 

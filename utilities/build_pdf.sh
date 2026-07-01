@@ -46,8 +46,10 @@ for f in "${FILES[@]}"; do
 done
 
 # 3. Render. -smart keeps embed quotes straight so the filter can parse them.
+#    Defaults to utilities/print.css; override with PDF_CSS=... (or PDF_CSS='' for none).
+PDF_CSS="${PDF_CSS-$REPOROOT/utilities/print.css}"
 CSS_ARGS=()
-[ -n "${PDF_CSS:-}" ] && CSS_ARGS=(--css "$PDF_CSS")
+[ -n "$PDF_CSS" ] && [ -f "$PDF_CSS" ] && CSS_ARGS=(--css "$PDF_CSS")
 
 echo "Building $OUT from ${#FILES[@]} chapters via $PDF_ENGINE ..."
 pandoc "$COMBINED" \

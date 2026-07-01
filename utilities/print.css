@@ -1,0 +1,117 @@
+/* print.css — styling for the PDF build (weasyprint).
+   Used automatically by build_pdf.sh when present; override with PDF_CSS=... */
+
+@page {
+  size: A4;
+  margin: 2cm 1.9cm 2.2cm;
+  @bottom-center { content: counter(page); font-size: 9pt; color: #999; }
+}
+
+/* First page (title) has no page number and no top margin creep. */
+@page :first {
+  @bottom-center { content: none; }
+}
+
+body {
+  font-family: "Helvetica Neue", "Arial", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: #1b1b1b;
+  hyphens: auto;
+}
+
+/* --- Title block --- */
+#title-block-header {
+  margin-top: 30%;
+  text-align: center;
+}
+#title-block-header h1.title {
+  font-size: 30pt;
+  font-weight: 700;
+  line-height: 1.15;
+  page-break-before: avoid;
+}
+
+/* --- Table of contents --- */
+#TOC {
+  page-break-after: always;
+}
+#TOC ul { list-style: none; padding-left: 0.8em; }
+#TOC > ul { padding-left: 0; }
+#TOC a { color: #1b1b1b; text-decoration: none; }
+#TOC li { margin: 0.15em 0; }
+
+/* --- Headings --- */
+h1 {
+  page-break-before: always;   /* one chapter per page */
+  page-break-after: avoid;
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.2em;
+  border-bottom: 2px solid #e2e2e2;
+}
+/* don't force a blank page before the title */
+#title-block-header h1.title { page-break-before: avoid; border: none; }
+
+h2 { font-size: 15pt; margin: 1.4em 0 0.4em; page-break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 1.2em 0 0.3em; page-break-after: avoid; }
+h4 { font-size: 11pt; color: #333; margin: 1em 0 0.3em; page-break-after: avoid; }
+
+p { margin: 0 0 0.7em; orphans: 2; widows: 2; }
+
+/* --- Links --- */
+a { color: #146b3a; text-decoration: none; word-break: break-word; }
+
+/* --- Images & figures --- */
+img {
+  max-width: 100%;
+  max-height: 15cm;
+  height: auto;
+}
+figure {
+  margin: 1em 0;
+  text-align: center;
+  page-break-inside: avoid;
+}
+figcaption {
+  font-size: 8.8pt;
+  color: #666;
+  font-style: italic;
+  margin-top: 0.3em;
+}
+/* the video-embed thumbnails (paragraph with img + link) */
+p > img { display: block; margin: 0.4em auto 0.2em; }
+
+/* --- Blockquotes (GitBook hints land here-ish as quotes) --- */
+blockquote {
+  border-left: 3px solid #cfe3d6;
+  background: #f5faf6;
+  margin: 1em 0;
+  padding: 0.5em 1em;
+  color: #333;
+}
+
+/* --- Code --- */
+code {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 9pt;
+  background: #f2f2f2;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+pre {
+  background: #f6f8fa;
+  border: 1px solid #e6e6e6;
+  border-radius: 5px;
+  padding: 0.7em 0.9em;
+  font-size: 8.6pt;
+  line-height: 1.4;
+  page-break-inside: avoid;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+pre code { background: none; padding: 0; }
+
+hr { border: none; border-top: 1px solid #e2e2e2; margin: 1.5em 0; }
