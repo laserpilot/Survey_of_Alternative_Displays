@@ -6,3 +6,6 @@ package-lock.json
 
 # Editor
 .vscode/
+
+# Generated PDF build
+/book.pdf
