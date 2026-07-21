@@ -52,12 +52,12 @@ Sped up video of a flower using colored E-Ink
 
 ### Structural / Photonic Color
 
-{% hint style="warning" %}
-🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
-{% endhint %}
+This is still currently very experimental. It is a reflective cousin of E-Ink where color comes from nanostructure rather than pigment. Butterfly wings and chameleon skin make use of similar physics. Photonic-crystal "e-paper" tunes the spacing of microscopic structures to reflect specific wavelengths, producing color without dyes, ideally with E-Ink's sunlight-readable, low-power qualities.
 
-A reflective cousin of E-Ink where color comes from **nanostructure rather than pigment** — the same physics as butterfly wings and chameleon skin. Photonic-crystal "e-paper" tunes the spacing of microscopic structures to reflect specific wavelengths, producing color without dyes, ideally with E-Ink's sunlight-readable, low-power qualities.
+Links: 
+- https://www.optica-opn.org/home/newsroom/2023/july/energy-efficient_display_inspired_by_chameleon_ski/
 
-* **To add:** photonic-crystal display research, chameleon-/structural-color "e-paper" prototypes, how it compares to color E-Ink (Kaleido / Advanced Color ePaper).
+
+See also: ChLCD/ Cholesteric LCD displays https://iris-opt.com/en/blog/what-is-chlcd/ and Ming Display https://iris-opt.com/en/products/ming-display/ 
 
 

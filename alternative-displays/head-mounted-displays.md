@@ -45,7 +45,8 @@ Other Links:
 🤖 **[Parts of this section were generated with AI and may be incorrect]** — placeholder scaffold pending review, real examples, and images.
 {% endhint %}
 
-A few near-eye approaches are mechanistically distinct from the panel-plus-optics headsets above and are worth breaking out:
+
+There are a few near-eye approaches that are a little different than the panel-plus-optics headsets in traditional headsets, and its worth breaking them out a little bit:
 
 * **Retinal projection / Virtual Retinal Display (VRD)** — scans a low-power laser *directly onto the retina*, with no panel or screen at all. The image exists only on the back of your eye. *(To add: VRD history, current laser-beam-scanning AR efforts.)*
 * **Smart contact-lens displays** — Mojo Vision and kin: a micro-display built into a contact lens. *(To add: current status, power/optics challenges.)*
