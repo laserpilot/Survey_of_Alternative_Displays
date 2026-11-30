@@ -32,34 +32,36 @@ PDF_CSS=utilities/print.css ./utilities/build_pdf.sh   # optional styling
 
 ## Thumbnails (`../video_embed_images/`)
 
-A PDF can't play video, so each `{% embed %}` is replaced by a still image.
-Thumbnails are looked up by **source filename + embed order**:
+A PDF can't play video, so each `{% embed %}` is replaced by a still image. The
+standalone site (`site/`) uses the same images as click-to-load video posters.
+Thumbnails are named after **the video itself**, not its position in a chapter,
+so adding, moving or deleting embeds never shifts them:
 
-```
-video_embed_images/<md-stem>_<n>.jpg
-```
+| Embed URL | Thumbnail |
+|---|---|
+| YouTube (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`) | `youtube-<11-char id>.jpg` |
+| Vimeo | `vimeo-<number>.jpg` |
+| anything else | `link-<url slug>.jpg`, e.g. `link-rdotdisplays-com-articles-nissan.jpg` |
 
-e.g. the 2nd embed in `alternative-displays/transparent.md` →
-`transparent_2.jpg`. If a thumbnail is missing, the build **falls back to just
-the link** (no broken image), so it never fails on new embeds.
+The same video embedded in two chapters shares one thumbnail. If a thumbnail is
+missing, the PDF build **falls back to just the link** (no broken image) and the
+site falls back to YouTube's own poster, so neither ever fails on new embeds.
 
 ### Adding a thumbnail for a new embed
 
-1. Figure out its index `n` (its position among `{% embed %}` tags in that file).
-2. Save a ~1280px-wide JPEG as `video_embed_images/<md-stem>_<n>.jpg`.
+1. Run `node utilities/check_thumbnails.mjs`. It lists every embed without a
+   thumbnail and the exact filename to save, plus any thumbnails no longer used.
+2. Save a ~1280px-wide JPEG under that name in `video_embed_images/`.
    - Easiest: screenshot the video's poster frame.
-   - Or try `yt-dlp --skip-download --write-thumbnail -o '<md-stem>_<n>' <url>`
-     then convert to `.jpg` (note: yt-dlp thumbnail fetching is unreliable as of
-     2026, so manual screenshots are often faster).
+   - Or try `yt-dlp --skip-download --write-thumbnail --convert-thumbnails jpg -o 'youtube-<id>' <url>`
+     (yt-dlp thumbnail fetching is unreliable as of 2026, so manual screenshots are often faster).
 3. Optionally run `./utilities/compress_thumbnails.sh` to keep sizes down.
+
+The key is computed in two places that must agree: `thumbKey()` in
+`site/src/lib/survey.mjs` and `thumb_key()` in `embed.lua`.
 
 ### Known caveats
 
-- **Basename collisions:** thumbnails are keyed by filename only, so multiple
-  `overview.md` files share the `overview_*` namespace. Fine as long as those
-  files have no (or identical) embeds; rename thumbnails if it ever bites.
-- **Index drift:** inserting an embed in the *middle* of a file shifts the
-  indices of later embeds, so their thumbnails will mismatch until renamed.
 - **`%`-in-filename assets:** a few GitBook-imported assets have literal `%20`
   in their names and fail to load in weasyprint. Rename the asset (and its
   reference) to fix.

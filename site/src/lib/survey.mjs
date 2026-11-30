@@ -58,10 +58,17 @@ export function videoInfo(url) {
 }
 function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } }
 
-// Thumbnails were captured for the PDF build as <stem>_<n>.jpg, n = embed order within the file.
-export function thumbFor(stem, n) {
-  const f = `${stem}_${n}.jpg`;
-  return fs.existsSync(path.join(THUMBS, f)) ? '/thumbs/' + encodeURIComponent(f) : null;
+// Thumbnails live in video_embed_images/<key>.jpg, keyed by the video itself so that
+// reordering or inserting embeds never shifts them. utilities/embed.lua uses the same keys.
+export function thumbKey(url) {
+  const v = videoInfo(url);
+  if (v.provider === 'YouTube') return 'youtube-' + v.id;
+  if (v.provider === 'Vimeo') return 'vimeo-' + v.id;
+  return 'link-' + url.replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+}
+export function thumbFor(url) {
+  const f = thumbKey(url) + '.jpg';
+  return fs.existsSync(path.join(THUMBS, f)) ? '/thumbs/' + f : null;
 }
 
 // Drop a caption that is just the embed's own URL repeated as a link (common in GitBook exports).
@@ -73,9 +80,9 @@ function cleanCaption(raw, url) {
   return t;
 }
 
-export function embedCard(url, stem, n, caption = '', thumbOverride = null) {
+export function embedCard(url, caption = '', thumbOverride = null) {
   const v = videoInfo(url);
-  const thumb = thumbOverride || (stem ? thumbFor(stem, n) : null) || v.fallbackThumb || null;
+  const thumb = thumbOverride || thumbFor(url) || v.fallbackThumb || null;
   const img = thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async">` : '<span class="embed-blank"></span>';
   const attrs = v.src ? ` data-embed="${esc(v.src)}"` : '';
   const label = v.src ? `Play video${caption ? ': ' + esc(caption) : ''} (${esc(v.provider)})` : `Open ${esc(v.provider)}`;
@@ -83,15 +90,12 @@ export function embedCard(url, stem, n, caption = '', thumbOverride = null) {
 }
 
 export function convertGitbook(md, file) {
-  const stem = path.basename(file, '.md');
   const dir = path.posix.dirname(file);
 
-  // embeds, numbered in file order to match the thumbnail sweep
-  let n = 0;
+  // embeds
   const OPEN = /\{%\s*embed\s+url="([^"]+)"\s*%\}/g;
   let out = '', last = 0, m;
   while ((m = OPEN.exec(md))) {
-    n++;
     const after = md.slice(m.index + m[0].length);
     const nextOpen = after.search(/\{%\s*embed\s/);
     const endIdx = after.search(/\{%\s*endembed\s*%\}/);
@@ -100,7 +104,7 @@ export function convertGitbook(md, file) {
       caption = cleanCaption(after.slice(0, endIdx), m[1]);
       consumed += endIdx + after.slice(endIdx).match(/\{%\s*endembed\s*%\}/)[0].length;
     }
-    out += md.slice(last, m.index) + '\n\n' + embedCard(m[1], stem, n, caption) + '\n\n';
+    out += md.slice(last, m.index) + '\n\n' + embedCard(m[1], caption) + '\n\n';
     last = m.index + consumed;
     OPEN.lastIndex = last;
   }
@@ -127,20 +131,17 @@ export function convertGitbook(md, file) {
 // chapter that is actually about it: its intro paragraph and first picture or video.
 export function chapterBlocks(file) {
   const raw = fs.readFileSync(path.join(REPO, file), 'utf8');
-  const stem = path.basename(file, '.md');
   const lines = raw.split('\n');
   const blocks = [];
-  let cur = { level: 1, title: '', lines: [], embedsBefore: 0 };
-  let embedCount = 0;
+  let cur = { level: 1, title: '', lines: [] };
   for (const line of lines) {
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) {
       blocks.push(cur);
-      cur = { level: h[1].length, title: h[2].replace(/<[^>]+>/g, '').replace(/\\/g, '').trim(), lines: [], embedsBefore: embedCount };
+      cur = { level: h[1].length, title: h[2].replace(/<[^>]+>/g, '').replace(/\\/g, '').trim(), lines: [] };
       continue;
     }
     cur.lines.push(line);
-    embedCount += (line.match(/\{%\s*embed\s/g) || []).length;
   }
   blocks.push(cur);
   return blocks.map((b) => {
@@ -150,8 +151,7 @@ export function chapterBlocks(file) {
     let media = null;
     if (embed) {
       const v = videoInfo(embed[1]);
-      const idx = b.embedsBefore + 1 + (text.slice(0, text.indexOf(embed[0])).match(/\{%\s*embed\s/g) || []).length;
-      media = { kind: 'video', url: embed[1], thumb: thumbFor(stem, idx) || v.fallbackThumb || null, provider: v.provider };
+      media = { kind: 'video', url: embed[1], thumb: thumbFor(embed[1]) || v.fallbackThumb || null, provider: v.provider };
     }
     if (img && (!media || text.indexOf(img[0]) < text.indexOf(embed[0]))) {
       media = { kind: 'image', thumb: img[1].replace(/\\(.)/g, '$1').replace(/(?:\.\.\/)*\.gitbook\/assets\//, '/survey-assets/').replace(/ /g, '%20') };

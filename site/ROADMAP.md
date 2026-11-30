@@ -8,7 +8,7 @@ The goal is to turn the Survey of Alternative Displays and the Display Atlas int
 
 - **Reads the content in place.** The chapters (repo-root Markdown, ordered by `SUMMARY.md`) and the Atlas data (`comparison-tool/displays.js`) are read where they live. GitBook, the PDF build and the GitHub Pages Atlas all keep working from the same files, and nothing is copied.
 - **Converts GitBook syntax at build time** (`src/lib/survey.mjs`):
-  - `{% embed %}` becomes click-to-load video cards using the existing `video_embed_images/` thumbnails. Missing thumbnails fall back to YouTube's own.
+  - `{% embed %}` becomes click-to-load video cards using the `video_embed_images/` thumbnails (keyed by video ID). Missing thumbnails fall back to YouTube's own.
   - `{% hint %}` becomes callouts.
   - `.gitbook/assets` paths and `.md` cross-links are rewritten.
 - **Keeps GitBook's URL paths.** `alternative-displays/transparent` stays `/alternative-displays/transparent/`, so redirects from GitBook are one rule. README becomes `/about/`.
@@ -30,7 +30,7 @@ The goal is to turn the Survey of Alternative Displays and the Display Atlas int
 ## Phase 1: prototype to beta (content correctness)
 
 - [ ] Read every chapter in the new layout and fix converter edge cases (tables, nested lists, raw HTML from the Medium era).
-- [ ] **Key thumbnails by video ID, not embed order.** `video_embed_images/<stem>_<n>.jpg` silently shows the wrong picture once an embed is inserted above others. Write a one-time script that renames to `<provider>-<id>.jpg`, then update the site and `utilities/embed.lua`. 24 of 144 embeds have no local thumbnail yet.
+- [x] **Key thumbnails by video ID, not embed order.** Done: `video_embed_images/` is now `youtube-<id>.jpg` / `vimeo-<id>.jpg` / `link-<slug>.jpg`, shared by the site and `utilities/embed.lua`. The rename used the 2024 PDF build's record of which URL each image came from, which also fixed 35 thumbnails that had already drifted onto the wrong video. `node utilities/check_thumbnails.mjs` lists the 20 embeds still without one.
 - [ ] Check the 4 entries with no section match (`flip-dot`, `glow-in-dark`, `kinetic-mechanical`, `haptic-shape`) and the one with no media (`hmd`). Add an optional `anchor` / `image` field to `displays.js` for hand overrides.
 - [ ] Alt text: most GitBook images have `alt=""`. Add real alt text, starting with the images used on technology pages.
 - [ ] Move the Atlas `STORIES` out of `app.js` into the data layer (`stories.js`). The site currently pulls them out with a regex.

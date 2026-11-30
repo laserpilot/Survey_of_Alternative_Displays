@@ -4,10 +4,11 @@
   It does three jobs so we no longer need to duplicate the whole book:
 
   1. Turns GitBook `{% embed url="..." %}` tags into a thumbnail image + link.
-     Thumbnails are looked up in  $REPOROOT/video_embed_images/<stem>_<n>.jpg
-     where <stem> is the source .md filename and <n> is the embed's order in
-     that file. If the thumbnail is missing (e.g. an embed added after the last
-     thumbnail sweep), it degrades gracefully to just the link — no broken image.
+     Thumbnails are looked up in  $REPOROOT/video_embed_images/<key>.jpg
+     where <key> identifies the video itself (youtube-<id>, vimeo-<id>, or
+     link-<url-slug> for anything else; see thumb_key below, which must match
+     thumbKey() in site/src/lib/survey.mjs). If the thumbnail is missing, it
+     degrades gracefully to just the link — no broken image.
 
   2. Strips GitBook-only `{% hint %}` / `{% endhint %}` / `{% endembed %}`
      marker lines (their inner text is left in place).
@@ -17,8 +18,8 @@
      the source file was nested.
 
   The build script (build_pdf.sh) concatenates all chapters into one file and
-  injects `<!--EMBEDSTEM:<stem>-->` comments before each chapter so this filter
-  knows which file it is in (and can reset the per-file embed counter).
+  injects `<!--EMBEDSTEM:<stem>-->` comments before each chapter; this filter
+  just drops them.
 
   Requires the REPOROOT environment variable (build_pdf.sh sets it).
 ]]
@@ -27,8 +28,18 @@ local reporoot  = os.getenv("REPOROOT") or "."
 local assetsabs = reporoot .. "/.gitbook/assets"
 local thumbdir  = reporoot .. "/video_embed_images"
 
-local stem    = "unknown"  -- current chapter's filename stem
-local counter = 0          -- embeds seen so far in the current chapter
+-- youtube-<id> / vimeo-<id> / link-<slug>; keep in sync with thumbKey() in site/src/lib/survey.mjs
+local function thumb_key(url)
+  local id = url:match('youtu%.be/([%w_%-]+)')
+          or (url:find('youtube%.com') and (url:match('[?&]v=([%w_%-]+)')
+              or url:match('youtube%.com/embed/([%w_%-]+)')
+              or url:match('youtube%.com/shorts/([%w_%-]+)')))
+  if id and #id >= 11 then return 'youtube-' .. id:sub(1, 11) end
+  id = url:match('vimeo%.com/video/(%d+)') or url:match('vimeo%.com/(%d+)')
+  if id then return 'vimeo-' .. id end
+  local slug = url:gsub('^%a+://', ''):gsub('^[Ww][Ww][Ww]%.', ''):lower():gsub('[^a-z0-9]+', '-'):gsub('^%-+', ''):gsub('%-+$', '')
+  return 'link-' .. (slug:sub(1, 60):gsub('%-+$', ''))
+end
 
 local function file_exists(path)
   local f = io.open(path, "r")
@@ -46,11 +57,8 @@ end
 -- Chapter markers + asset paths that arrive as raw HTML blocks.
 function RawBlock(el)
   if el.format == "html" then
-    local marker = el.text:match('<!%-%-EMBEDSTEM:(.-)%-%->')
-    if marker then
-      stem = marker
-      counter = 0
-      return {}            -- drop the marker itself
+    if el.text:match('<!%-%-EMBEDSTEM:(.-)%-%->') then
+      return {}            -- drop the chapter marker
     end
     el.text = fix_html(el.text)
     return el
@@ -82,11 +90,11 @@ local function process_block(el)
 
   local url = s:match('{%%%s*embed%s+url="([^"]+)"')
   if url then
-    counter = counter + 1
     local inlines = {}
-    local thumb = thumbdir .. "/" .. stem .. "_" .. counter .. ".jpg"
+    local key = thumb_key(url)
+    local thumb = thumbdir .. "/" .. key .. ".jpg"
     if file_exists(thumb) then
-      table.insert(inlines, pandoc.Image({ pandoc.Str(stem .. "_" .. counter) }, thumb))
+      table.insert(inlines, pandoc.Image({ pandoc.Str(key) }, thumb))
       table.insert(inlines, pandoc.Space())
     end
     table.insert(inlines, pandoc.Link({ pandoc.Str(url) }, url))
