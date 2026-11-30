@@ -33,6 +33,22 @@ python3 -m http.server 8000
 # then open http://localhost:8000/
 ```
 
+## Linking to a view
+
+Everything shareable lives in the URL hash, so any state can be linked to:
+
+| Example | Opens |
+|---|---|
+| `#d=drone-swarm` | the detail drawer for one display (use its `id`) |
+| `#story=daylight` | a guided story (`bigsharp`, `daylight`, `holograms`, `surface`, `seethrough`, `accessible`) |
+| `#view=tensions&x=cost&y=scale&fx=1` | the Tensions plot on chosen axes (`fx`/`fy` flip direction) |
+| `#view=constellation` / `#view=stories` | a view |
+| `#see=2&av=buy&sort=ambientLight&dir=-1` | matrix filters (`q`, `fam`, `av`, `day`, `see`, `scale`) and sort |
+
+Params combine, e.g. `#story=surface&d=fog-screen`. The browser back button steps through opened entries and views.
+
+`og-card.png` is the social-preview image. It shows real ratings from `displays.js`. Regenerate it if those rows change.
+
 ## The ratings (read this before trusting a number)
 
 These are **qualitative affordances** distilled from the survey's prose — a sense of what each
@@ -48,7 +64,7 @@ vs. watercolor, not the way a reviewer benchmarks a monitor.
 | `resolution` | blocky / point-light | sharp / high fidelity |
 | `motion` | static / very slow | full-motion video / high refresh |
 | `transparency` | fully opaque | highly see-through / floats in air |
-| `cost` | DIY / cheap | premium / six-figure+ |
+| `cost` | DIY / cheap | premium / six-figure+ (shown as `$`…`$$$$` in neutral ink, so more doesn't read as better) |
 | `safety` | hazardous / licensed | inherently safe, low power |
 
 **Categorical axes:**

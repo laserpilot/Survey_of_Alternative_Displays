@@ -9,3 +9,6 @@ package-lock.json
 
 # Generated PDF build
 /book.pdf
+
+# Browser automation scratch output
+.playwright-mcp/
