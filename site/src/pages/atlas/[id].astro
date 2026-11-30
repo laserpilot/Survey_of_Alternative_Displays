@@ -31,7 +31,7 @@ const confWord = { high: 'High', medium: 'Medium', low: 'Low' }[d.confidence as 
         </div>
       </div>
       <div class="tech-media">
-        {s.media?.kind === 'video' && <Fragment set:html={embedCard(s.media.url, '', 0, '', s.media.thumb)} />}
+        {s.media?.kind === 'video' && <Fragment set:html={embedCard(s.media.url, '', s.media.thumb)} />}
         {s.media?.kind === 'image' && <img class="hero-img" src={s.media.thumb} alt={`Example of ${d.name}`} decoding="async" />}
         {!s.media && <div class="hero-ph" aria-hidden="true"></div>}
       </div>
