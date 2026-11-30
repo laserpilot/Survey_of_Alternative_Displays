@@ -22,6 +22,16 @@ If your project or image is featured here and you would prefer me to remove it, 
 📝 **Changelog & to-do:** What's new, what's planned, and the running list of displays/categories still to add all live in the **[2026 Update Notes](2026_update_notes.md)** — the active changelog. Earlier cycles are archived in [Version Notes](version-notes/) ([2024](version-notes/2024-update-notes.md), [2022](version-notes/2022-update-notes.md)). Spot something missing? Add it to the 2026 notes or open a pull request.
 {% endhint %}
 
+### License
+
+Copyright © 2015–2026 Blair Neal. Except where otherwise noted, this survey (text, ratings, and the Display Atlas) is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENSE](LICENSE) for the full text.
+
+In short: you're free to share and adapt this work as long as you credit it, don't use it for commercial purposes, and release anything you build from it under the same license.
+
+Images and videos of other people's projects belong to their respective creators and are **not** covered by this license.
+
+The license is on the restrictive side, but that's mostly to keep the survey from being repackaged commercially. I'm very open to educational reuse (classes, workshops, student projects, research) and to most other uses too. If you're unsure, or want to use it in a way the license doesn't cover, please reach out (contact info on [my website](https://www.ablairneal.com)). I'm happy to talk.
+
 ### Notes on Contributing Updates
 
 Content contributions are encouraged and welcomed! Please submit a pull request and I'll get back to you.
