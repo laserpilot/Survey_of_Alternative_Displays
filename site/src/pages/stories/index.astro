@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import { STORIES } from '../../lib/atlas.mjs';
+const AX: Record<string, string> = { ambientLight: 'Ambient light', resolution: 'Resolution', scale: 'Scale', motion: 'Motion', transparency: 'Transparency', dimensionality: 'Dimensionality', availability: 'Availability', cost: 'Cost' };
+const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+---
+<Base title="Stories" description="Short guided reads about the real trade-offs in choosing a display.">
+  <div class="wrap" style="padding-top:40px; max-width: 980px">
+    <p class="eyebrow">Guided stories</p>
+    <h1 class="pg-title">The trade-offs, explained</h1>
+    <p class="pg-lede">Each story is a short read and a live chart. Open one and the Atlas plots the two qualities that pull against each other.</p>
+    <ol class="stories">
+      {STORIES.map((s: any, i: number) => (
+        <li>
+          <a href={`/atlas/#story=${s.id}`}>
+            <span class="n">0{i + 1}</span>
+            <span class="t">{s.title}</span>
+            <span class="axes">{AX[s.x]} × {AX[s.y]}</span>
+            <span class="b">{strip(s.body).split('. ').slice(0, 2).join('. ')}.</span>
+            <span class="go">Open the chart →</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .pg-title { font-size: clamp(32px, 5vw, 46px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 10px; }
+  .pg-lede { color: var(--text-2); margin: 0 0 32px; max-width: 60ch; }
+  .stories { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .stories a { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 4px 16px; padding: 22px 24px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--text); overflow: hidden; }
+  .stories a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--spectrum); }
+  .stories a:hover { border-color: var(--accent); }
+  .n { grid-row: span 4; font-size: 28px; font-weight: 800; color: var(--muted); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .t { font-size: 22px; font-weight: 700; letter-spacing: -.015em; }
+  .axes { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-2); }
+  .b { color: var(--text-2); }
+  .go { color: var(--accent); font-weight: 600; font-size: 14.5px; margin-top: 4px; }
+</style>

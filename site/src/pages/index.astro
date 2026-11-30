@@ -1,0 +1,180 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import TechCard from '../components/TechCard.astro';
+import { DISPLAYS, STORIES, sectionFor } from '../lib/atlas.mjs';
+import { loadSummary, REPO, chapterBlocks } from '../lib/survey.mjs';
+
+const sections = loadSummary().filter((s) => !['Start here', 'More', 'Version Notes (Archive)'].includes(s.title));
+const chapterCount = sections.reduce((n, s) => n + s.pages.length, 0);
+const videoCount = fs.readdirSync(path.join(REPO, 'video_embed_images')).filter((f) => f.endsWith('.jpg')).length;
+
+// hero mosaic: one picture per rated technology that has one, in a stable shuffled order
+const mosaic = DISPLAYS.map((d) => ({ d, m: sectionFor(d).media }))
+  .filter((x) => x.m?.thumb && x.m.thumb.startsWith('/'))
+  .filter((x, i, arr) => arr.findIndex((y) => y.m.thumb === x.m.thumb) === i)
+  .sort((a, b) => (a.d.id.length * 7 + a.d.name.charCodeAt(1)) % 11 - (b.d.id.length * 7 + b.d.name.charCodeAt(1)) % 11)
+  .slice(0, 15);
+
+// a hand-picked spread across the survey; anything without a picture is skipped
+const featured = ['led-video-wall', 'transparent-oled', 'e-ink', 'peppers-ghost', 'drone-swarm', 'fog-screen', 'volumetric', 'flip-dot', 'light-field', 'kinetic']
+  .map((id) => DISPLAYS.find((d) => d.id === id || d.id.startsWith(id)))
+  .filter((d, i, arr) => d && sectionFor(d).media?.thumb && arr.indexOf(d) === i)
+  .slice(0, 8);
+
+const sectionBlurb: Record<string, string> = {
+  'Standard Displays': 'The baseline everything else is measured against.',
+  'Alternative Displays': 'Things you can buy or rent today that aren’t a normal screen.',
+  'Techniques': 'Optical tricks and fabrication methods built on top of ordinary hardware.',
+  'Experimental/Other': 'One-off artworks and lab experiments at the edge of what counts as a display.',
+  'Non-visual / Multisensory Displays': 'Displays for touch, sound, smell and beyond.',
+  'Legacy': 'CRTs, VFDs, Nipkow disks and other beautiful dead ends.',
+  'Appendix': 'Field notes: terminology, touch, DIY builds and references.',
+};
+// first local picture found in the section's chapters
+const sectionThumb = (s: any) => {
+  for (const p of s.pages) {
+    if (!fs.existsSync(path.join(REPO, p.file))) continue;
+    const m = chapterBlocks(p.file).find((b) => b.media?.thumb?.startsWith('/'));
+    if (m) return m.media.thumb;
+  }
+};
+---
+<Base title="The Display Atlas">
+  <section class="hero">
+    <div class="hero-mosaic" aria-hidden="true">
+      {mosaic.map((x) => <img src={x.m.thumb} alt="" decoding="async" />)}
+    </div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow">An open field guide · since 2015</p>
+      <h1>Every way to<br />make light.</h1>
+      <p class="lede">LED walls and fog screens, e-ink and drone swarms, Pepper’s ghost and the holograms that aren’t. The Display Atlas maps <strong>{DISPLAYS.length} display technologies</strong> by what they are actually good at, and explains how each one works.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/atlas/">Compare displays →</a>
+        <a class="btn" href="/survey/">Read the survey</a>
+      </div>
+      <dl class="stats">
+        <div><dt>{DISPLAYS.length}</dt><dd>technologies rated</dd></div>
+        <div><dt>{chapterCount}</dt><dd>chapters</dd></div>
+        <div><dt>{videoCount}+</dt><dd>videos &amp; examples</dd></div>
+        <div><dt>11</dt><dd>years of updates</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <div class="section-head">
+      <div><p class="eyebrow">Start with a question</p><h2>Guided stories</h2>
+      <p>Short reads that open a live chart. Each one is a real trade-off you will hit when choosing a display.</p></div>
+      <a href="/stories/">All stories →</a>
+    </div>
+    <div class="story-grid">
+      {STORIES.map((s: any, i: number) => (
+        <a class="story" href={`/atlas/#story=${s.id}`} style={`--i:${i}`}>
+          <span class="story-n">0{i + 1}</span>
+          <span class="story-title">{s.title}</span>
+          <span class="story-teaser">{s.teaser}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <div class="section-head">
+      <div><p class="eyebrow">Every technology, rated</p><h2>Find a display by what it can do</h2>
+      <p>Daylight, scale, sharpness, transparency, cost and more, rated from the survey’s own text, with a source link for every number.</p></div>
+      <a href="/atlas/">Open the Atlas →</a>
+    </div>
+    <div class="tech-grid">
+      {featured.map((d) => <TechCard d={d} />)}
+    </div>
+    <p class="more"><a class="btn" href="/atlas/all/">Browse all {DISPLAYS.length} →</a></p>
+  </section>
+
+  <section class="wrap block">
+    <div class="section-head">
+      <div><p class="eyebrow">The survey</p><h2>Read it like a book</h2>
+      <p>The long-form guide the Atlas is built from: how each display works, where it shines, what it costs and who has made great work with it.</p></div>
+      <a href="/survey/">Table of contents →</a>
+    </div>
+    <div class="shelf">
+      {sections.map((s) => {
+        const t = sectionThumb(s);
+        return (
+          <a class="shelf-item" href={s.pages[0].route}>
+            <span class="shelf-thumb">{t ? <img src={t} alt="" loading="lazy" /> : <span class="ph"></span>}</span>
+            <span class="shelf-text">
+              <span class="shelf-title">{s.title}</span>
+              <span class="shelf-blurb">{sectionBlurb[s.title] ?? ''}</span>
+              <span class="shelf-count">{s.pages.length} chapters</span>
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="wrap block contribute">
+    <div>
+      <p class="eyebrow">Built in the open</p>
+      <h2>Know a display that isn’t here?</h2>
+      <p>The Atlas is a living document. Ratings are qualitative and correctable, and every entry links to its source. Send a correction, a project, or a whole new category.</p>
+    </div>
+    <div class="contribute-cta">
+      <a class="btn btn-primary" href="https://github.com/laserpilot/Survey_of_Alternative_Displays/issues/new">Suggest an addition</a>
+      <a class="btn" href="/2026-update-notes/">What’s new in 2026</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .hero-mosaic { position: absolute; inset: -40px -10% -40px 38%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; transform: rotate(-6deg); opacity: .55; }
+  .hero-mosaic img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; }
+  .hero-mosaic img:nth-child(odd) { translate: 0 30px; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--bg) 34%, color-mix(in srgb, var(--bg) 70%, transparent) 58%, color-mix(in srgb, var(--bg) 15%, transparent)), linear-gradient(0deg, var(--bg), transparent 30%); }
+  .hero-inner { position: relative; z-index: 2; padding-top: clamp(56px, 10vw, 120px); padding-bottom: clamp(48px, 8vw, 96px); }
+  h1 { font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.045em; margin: 0 0 22px; font-weight: 800; }
+  .lede { font-size: clamp(17px, 2vw, 20px); color: var(--text-2); max-width: 36rem; margin: 0 0 28px; }
+  .lede strong { color: var(--text); }
+  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stats { display: flex; gap: clamp(20px, 4vw, 48px); margin: 44px 0 0; flex-wrap: wrap; }
+  .stats div { display: flex; flex-direction: column; }
+  .stats dt { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .stats dd { margin: 0; font-size: 13px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .hero-mosaic { inset: auto -20% -30px -20%; height: 260px; opacity: .35; }
+    .hero::before { background: linear-gradient(0deg, var(--bg) 5%, color-mix(in srgb, var(--bg) 70%, transparent) 40%, var(--bg) 75%); }
+  }
+
+  .block { margin-top: 80px; }
+  .more { margin: 20px 0 0; }
+
+  .story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .story { position: relative; display: grid; gap: 6px; align-content: start; padding: 20px 20px 22px; min-height: 150px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; overflow: hidden; }
+  .story::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--spectrum); background-size: 600% 100%; background-position: calc(var(--i) * 20%) 0; }
+  .story:hover { border-color: var(--accent); }
+  .story-n { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .story-title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  .story-teaser { color: var(--text-2); font-size: 14.5px; }
+  @media (max-width: 900px) { .story-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .story-grid { grid-template-columns: 1fr; } }
+
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .shelf-item { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+  .shelf-item:hover { border-color: var(--accent); }
+  .shelf-thumb { aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; background: var(--panel-2); position: relative; }
+  .shelf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shelf-thumb .ph { position: absolute; inset: 0; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 65%); }
+  .shelf-text { display: grid; gap: 3px; align-content: center; }
+  .shelf-title { font-weight: 700; }
+  .shelf-blurb { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  .shelf-count { font-size: 12.5px; color: var(--muted); }
+
+  .contribute { display: flex; justify-content: space-between; align-items: center; gap: 24px 48px; flex-wrap: wrap; padding: 36px clamp(20px, 4vw, 40px); border-radius: 18px; background: var(--panel); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .contribute::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--spectrum); }
+  .contribute h2 { margin: 0 0 8px; font-size: 26px; letter-spacing: -.02em; }
+  .contribute p { margin: 0; color: var(--text-2); max-width: 52ch; }
+  .contribute-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

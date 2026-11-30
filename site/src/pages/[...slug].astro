@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Rating from '../components/Rating.astro';
+import { loadSummary, GITHUB } from '../lib/survey.mjs';
+import { DISPLAYS, sectionFor } from '../lib/atlas.mjs';
+
+export async function getStaticPaths() {
+  const pages = (await getCollection('survey')).sort((a, b) => a.data.order - b.data.order);
+  return pages.map((entry, i) => ({
+    params: { slug: entry.data.route.replace(/^\/|\/$/g, '') },
+    props: { entry, prev: pages[i - 1] ?? null, next: pages[i + 1] ?? null },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.text.trim());
+const sections = loadSummary();
+const rated = DISPLAYS.filter((d) => d.source === entry.data.file).map((d) => ({ d, s: sectionFor(d) }));
+const updated = entry.data.updated.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+---
+<Base title={entry.data.title}>
+  <div class="wrap doc">
+    <aside class="side" aria-label="Survey chapters">
+      <details class="side-details" open>
+        <summary>Chapters</summary>
+        {sections.map((s) => (
+          <div class="side-sec">
+            <p class="side-title">{s.title}</p>
+            <ul>{s.pages.map((p) => <li><a href={p.route} aria-current={p.route === entry.data.route ? 'page' : undefined}>{p.title}</a></li>)}</ul>
+          </div>
+        ))}
+      </details>
+    </aside>
+
+    <article class="prose">
+      <p class="eyebrow">{entry.data.section}</p>
+      <h1>{entry.data.title}</h1>
+      <p class="meta">Updated {updated} · <a href={`${GITHUB}/edit/development/${entry.data.file}`}>Edit on GitHub</a></p>
+      <Content />
+      <nav class="pager" aria-label="Previous and next chapter">
+        {prev ? <a class="pg prev" href={prev.data.route}><span>← Previous</span>{prev.data.title}</a> : <span></span>}
+        {next && <a class="pg next" href={next.data.route}><span>Next →</span>{next.data.title}</a>}
+      </nav>
+    </article>
+
+    <aside class="rail">
+      {rated.length > 0 && (
+        <div class="rail-box">
+          <p class="rail-title">Rated in the Atlas</p>
+          <ul class="rated">
+            {rated.map(({ d }) => (
+              <li><a href={`/atlas/${d.id}/`}>{d.name}</a>
+                <span class="rated-mini"><Rating axis="ambientLight" score={d.axes.ambientLight?.score} /> <Rating axis="cost" score={d.axes.cost?.score} /></span>
+              </li>
+            ))}
+          </ul>
+          <a class="rail-link" href="/atlas/">Compare in the Atlas →</a>
+        </div>
+      )}
+      {toc.length > 1 && (
+        <div class="rail-box toc">
+          <p class="rail-title">On this page</p>
+          <ul>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </div>
+      )}
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .doc { display: grid; grid-template-columns: 230px minmax(0, 1fr) 250px; gap: 48px; padding-top: 40px; }
+  .side, .rail { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; font-size: 14px; scrollbar-width: thin; }
+  .side summary { display: none; }
+  .side-sec { margin-bottom: 18px; }
+  .side-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; margin: 0 0 6px; }
+  .side ul, .rail ul { list-style: none; padding: 0; margin: 0; }
+  .side li a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--text-2); text-decoration: none; line-height: 1.35; }
+  .side li a:hover { background: var(--panel-2); color: var(--text); }
+  .side li a[aria-current] { background: var(--panel-2); color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+
+  .rail-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+  .rail-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; margin: 0 0 8px; }
+  .rated li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .rated li:last-child { border-bottom: none; }
+  .rated a { color: var(--text); text-decoration: none; font-weight: 550; line-height: 1.3; }
+  .rated a:hover { color: var(--accent); }
+  .rated-mini { display: inline-flex; gap: 6px; align-items: center; flex: none; font-size: 12px; }
+  .rail-link { display: inline-block; margin-top: 10px; font-size: 13.5px; }
+  .toc li a { display: block; padding: 3px 0; color: var(--text-2); text-decoration: none; line-height: 1.35; }
+  .toc li a:hover { color: var(--accent); }
+  .toc li.d3 a { padding-left: 12px; font-size: 13px; color: var(--muted); }
+
+  .prose { max-width: var(--prose); min-width: 0; }
+  .prose h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 10px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 32px; }
+  .prose :global(h2) { font-size: 27px; letter-spacing: -.02em; line-height: 1.2; margin: 56px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .prose :global(h3) { font-size: 20px; letter-spacing: -.01em; margin: 36px 0 8px; }
+  .prose :global(h4) { font-size: 17px; margin: 28px 0 6px; }
+  .prose :global(p), .prose :global(li) { color: var(--text-2); font-size: 17px; line-height: 1.7; }
+  .prose :global(strong) { color: var(--text); }
+  .prose :global(img) { border-radius: var(--radius); display: block; margin: 20px 0; }
+  .prose :global(figure) { margin: 24px 0; }
+  .prose :global(figcaption) { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  .prose :global(code) { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  .prose :global(pre) { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; }
+  .prose :global(.hint) { border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 10px 10px 0; padding: 4px 18px; margin: 24px 0; }
+  .prose :global(.hint-warning) { border-left-color: var(--warn); }
+  .prose :global(.hint-danger) { border-left-color: var(--bad); }
+  .prose :global(.hint-success) { border-left-color: var(--good); }
+  .prose :global(blockquote) { margin: 24px 0; padding: 2px 18px; border-left: 3px solid var(--accent-2); color: var(--text-2); }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 64px; }
+  .pg { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--text); font-weight: 600; background: var(--panel); }
+  .pg span { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .pg:hover { border-color: var(--accent); }
+  .pg.next { text-align: right; }
+
+  @media (max-width: 1100px) {
+    .doc { grid-template-columns: 220px minmax(0, 1fr); }
+    .rail { position: static; max-height: none; grid-column: 2; grid-row: 2; }
+  }
+  @media (max-width: 800px) {
+    .doc { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
+    .side { position: static; max-height: none; }
+    .side summary { display: block; cursor: pointer; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+    .side-details[open] summary { margin-bottom: 12px; }
+    .rail { grid-column: 1; grid-row: auto; }
+  }
+</style>
+
+<script>
+  // On narrow screens the chapter list starts collapsed.
+  if (matchMedia('(max-width: 800px)').matches) document.querySelector('.side-details')?.removeAttribute('open');
+</script>

@@ -1,0 +1,14 @@
+{
+  "name": "display-atlas-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "github-slugger": "^2.0.0"
+  }
+}

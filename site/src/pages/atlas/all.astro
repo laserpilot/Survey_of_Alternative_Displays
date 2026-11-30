@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import TechCard from '../../components/TechCard.astro';
+import { DISPLAYS, groupOf } from '../../lib/atlas.mjs';
+const ORDER = ['Standard', 'Alternative', 'Technique', 'Experimental', 'Legacy', 'Non-visual', 'Appendix', 'Other'];
+const groups = ORDER.map((g) => ({ g, items: DISPLAYS.filter((d: any) => groupOf(d) === g).sort((a: any, b: any) => a.name.localeCompare(b.name)) })).filter((x) => x.items.length);
+---
+<Base title="All technologies">
+  <div class="wrap" style="padding-top:40px">
+    <p class="eyebrow">The Atlas</p>
+    <h1 class="pg-title">All {DISPLAYS.length} technologies</h1>
+    <p class="pg-lede">Every display the Atlas rates, grouped the way the survey is. Prefer a spreadsheet? <a href="/atlas/">Open the matrix</a>.</p>
+    <nav class="jump" aria-label="Jump to group">{groups.map(({ g, items }) => <a href={`#${g.toLowerCase()}`} class={`g-${g}`}><span></span>{g} <small>{items.length}</small></a>)}</nav>
+    {groups.map(({ g, items }) => (
+      <section class="grp" id={g.toLowerCase()}>
+        <h2>{g}</h2>
+        <div class="tech-grid">{items.map((d: any) => <TechCard d={d} />)}</div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .pg-title { font-size: clamp(32px, 5vw, 46px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 10px; }
+  .pg-lede { color: var(--text-2); margin: 0 0 20px; }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .jump a { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .jump a:hover { border-color: var(--accent); }
+  .jump span { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+  .jump small { color: var(--muted); }
+  .grp { margin-top: 44px; }
+  .grp h2 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 14px; }
+</style>

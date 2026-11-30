@@ -1,0 +1,14 @@
+---
+// One rating, drawn the same way as the Atlas tool: dots for 0–3, $…$$$$ for cost.
+interface Props { axis: string; score?: number | null }
+const { axis, score = null } = Astro.props;
+const costWords = ['DIY / cheap', 'moderate', 'expensive', 'premium / six-figure+'];
+---
+{score == null ? <span class="muted" title="not stated in the source">—</span>
+ : axis === 'cost' ? (
+  <span class="cost" role="img" aria-label={`cost: ${costWords[score]}`}>{'$'.repeat(score + 1)}<span class="c-off">{'$'.repeat(3 - score)}</span></span>
+ ) : (
+  <span class={`dots dots-${score}`} role="img" aria-label={`${score} of 3`}>
+    {[0, 1, 2].map((i) => <span class={`dot ${i < score ? 'on' : ''}`}></span>)}
+  </span>
+ )}

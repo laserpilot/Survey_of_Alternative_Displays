@@ -1,0 +1,20 @@
+---
+import Rating from './Rating.astro';
+import { groupOf, sectionFor } from '../lib/atlas.mjs';
+interface Props { d: any }
+const { d } = Astro.props;
+const media = sectionFor(d).media;
+const g = groupOf(d);
+---
+<a class={`tech-card g-${g}`} href={`/atlas/${d.id}/`}>
+  <div class="tech-thumb">{media?.thumb ? <img src={media.thumb} alt="" loading="lazy" decoding="async" /> : <span class="ph"></span>}</div>
+  <div class="tech-body">
+    <span class="tech-name">{d.name}</span>
+    <span class="tech-fam">{d.family}{d.status === 'borderline' && <span class="badge-borderline">borderline</span>}</span>
+    <span class="tech-mini">
+      <span>Daylight <Rating axis="ambientLight" score={d.axes.ambientLight?.score} /></span>
+      <span>Scale <Rating axis="scale" score={d.axes.scale?.score} /></span>
+      <span><Rating axis="cost" score={d.axes.cost?.score} /></span>
+    </span>
+  </div>
+</a>
