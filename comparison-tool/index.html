@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Display Atlas — Survey of Alternative Displays</title>
   <meta name="description" content="A comparison matrix of alternative display technologies, rated on qualitative affordances for art and experience design.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://laserpilot.github.io/Survey_of_Alternative_Displays/comparison-tool/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Survey of Alternative Displays">
+  <meta property="og:title" content="The Display Atlas">
+  <meta property="og:description" content="Fifty-odd ways to make light — LED walls to fog screens, e-ink to drone swarms — mapped by what they're actually good at. A companion to the Survey of Alternative Displays.">
+  <meta property="og:url" content="https://laserpilot.github.io/Survey_of_Alternative_Displays/comparison-tool/">
+  <meta property="og:image" content="https://laserpilot.github.io/Survey_of_Alternative_Displays/comparison-tool/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Display Atlas: a matrix of display technologies rated by daylight, scale, resolution, transparency and cost.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Display Atlas">
+  <meta name="twitter:description" content="Fifty-odd ways to make light, mapped by what they're actually good at.">
+  <meta name="twitter:image" content="https://laserpilot.github.io/Survey_of_Alternative_Displays/comparison-tool/og-card.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -30,7 +47,7 @@
           <li><span class="axis-name">Resolution</span> 0 blocky/points → 3 sharp</li>
           <li><span class="axis-name">Motion</span> 0 static → 3 full video / high refresh</li>
           <li><span class="axis-name">Transparency</span> 0 opaque → 3 see-through / floats in air</li>
-          <li><span class="axis-name">Cost</span> 0 DIY/cheap → 3 premium / six-figure+</li>
+          <li><span class="axis-name">Cost</span> <strong>$</strong> DIY/cheap → <strong>$$$$</strong> premium / six-figure+</li>
           <li><span class="axis-name">Safety</span> 0 hazardous/licensed → 3 inherently safe</li>
         </ul>
         <p>
@@ -52,14 +69,21 @@
   </header>
 
   <div class="view-switch" role="tablist" aria-label="Views">
-    <button id="tab-matrix" class="tab active" role="tab" aria-selected="true">▦ Matrix</button>
-    <button id="tab-tensions" class="tab" role="tab" aria-selected="false">⤬ Tensions</button>
-    <button id="tab-constellation" class="tab" role="tab" aria-selected="false">✦ Constellation</button>
-    <button id="tab-stories" class="tab" role="tab" aria-selected="false">◈ Stories</button>
+    <button id="tab-matrix" class="tab active" role="tab" aria-selected="true" aria-controls="view-matrix"><span aria-hidden="true">▦</span> Matrix</button>
+    <button id="tab-tensions" class="tab" role="tab" aria-selected="false" aria-controls="view-tensions" tabindex="-1"><span aria-hidden="true">⤬</span> Tensions</button>
+    <button id="tab-constellation" class="tab" role="tab" aria-selected="false" aria-controls="view-constellation" tabindex="-1"><span aria-hidden="true">✦</span> Constellation</button>
+    <button id="tab-stories" class="tab" role="tab" aria-selected="false" aria-controls="view-stories" tabindex="-1"><span aria-hidden="true">◈</span> Stories</button>
   </div>
 
-  <div id="view-matrix">
-  <section class="controls" aria-label="Filters">
+  <div id="view-matrix" role="tabpanel" aria-labelledby="tab-matrix">
+  <button id="filters-toggle" class="filters-toggle" type="button" aria-expanded="false" aria-controls="controls">
+    Filters &amp; sort <span class="ft-count" id="ft-count"></span>
+  </button>
+  <section class="controls" id="controls" aria-label="Filters">
+    <div class="control only-narrow">
+      <label for="sort-by">Sort by</label>
+      <select id="sort-by"></select>
+    </div>
     <div class="control">
       <label for="search">Search</label>
       <input type="search" id="search" placeholder="name, family, keyword…">
@@ -102,6 +126,7 @@
 
   <p class="matrix-legend">
     <span class="lg"><span class="dots dots-2"><span class="dot on"></span><span class="dot on"></span><span class="dot off"></span></span> scored 0–3 · more = stronger</span>
+    <span class="lg"><span class="cost"><span class="c-on">$</span><span class="c-off">$$$</span></span>→<span class="cost"><span class="c-on">$$$$</span></span> cost, cheap → six-figure</span>
     <span class="lg"><span class="muted">—</span> not stated in the source</span>
     <span class="lg"><span class="badge badge-borderline">borderline</span> real but pre-commercial / niche</span>
     <span class="lg">Equal dots = same tier; order within a tier isn’t a ranking.</span>
@@ -115,7 +140,7 @@
   </div>
   </div><!-- /view-matrix -->
 
-  <div id="view-tensions" hidden>
+  <div id="view-tensions" role="tabpanel" aria-labelledby="tab-tensions" hidden>
     <div id="tns-story" class="tns-story" hidden></div>
     <div class="tns-controls">
       <div class="control">
@@ -144,7 +169,7 @@
     <p class="tns-foot muted">A rough, qualitative map — positions come from coarse 0–3 affordance ratings, so points are jittered within each cell and many ties are real. The dashed line is the trade-off frontier (the best you can currently get); the ▲/▼ buttons flip which end counts as "more." Hover a dot for details; click to open its full entry.</p>
   </div>
 
-  <div id="view-constellation" hidden>
+  <div id="view-constellation" role="tabpanel" aria-labelledby="tab-constellation" hidden>
     <p class="cns-explainer" id="cns-explainer"></p>
     <div class="tns-controls cns-controls">
       <label class="cns-toggle"><input type="checkbox" id="cns-labels"> Show all labels</label>
@@ -156,12 +181,13 @@
     <p class="tns-foot muted" id="cns-note"></p>
   </div>
 
-  <div id="view-stories" hidden>
+  <div id="view-stories" role="tabpanel" aria-labelledby="tab-stories" hidden>
     <p class="stories-intro">Guided explorations — each opens a live view with a short read, then leaves you free to keep poking. Every claim is backed by the same survey you can browse in the Matrix.</p>
     <div id="stories-grid" class="stories-grid"></div>
   </div>
 
-  <aside id="detail" class="detail" hidden></aside>
+  <div id="detail-backdrop" class="detail-backdrop" hidden></div>
+  <aside id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden></aside>
 
   <footer class="site-footer">
     <p>

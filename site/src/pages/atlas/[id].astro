@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import Rating from '../../components/Rating.astro';
+import TechCard from '../../components/TechCard.astro';
+import { DISPLAYS, SCORE_AXES, CAT_AXES, CAT_LABELS, groupOf, sectionFor, similarTo, correctionUrl } from '../../lib/atlas.mjs';
+import { embedCard } from '../../lib/survey.mjs';
+
+export function getStaticPaths() {
+  return DISPLAYS.map((d: any) => ({ params: { id: d.id }, props: { d } }));
+}
+const { d } = Astro.props;
+const s = sectionFor(d);
+const g = groupOf(d);
+const similar = similarTo(d, 4);
+const readMore = s.chapterRoute + (s.anchor ? '#' + s.anchor : '');
+const AXIS_FULL: Record<string, string> = { ambientLight: 'Ambient light', transparency: 'Transparency', safety: 'Safety / power', dimensionality: 'Dimensionality' };
+const confWord = { high: 'High', medium: 'Medium', low: 'Low' }[d.confidence as 'high'] ?? d.confidence;
+---
+<Base title={d.name} description={d.summary}>
+  <div class={`wrap tech g-${g}`}>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/atlas/">Atlas</a> <span>/</span> <a href="/atlas/all/">All technologies</a> <span>/</span> <span aria-current="page">{d.name}</span></nav>
+
+    <header class="tech-head">
+      <div class="tech-intro">
+        <p class="fam"><span class="sw"></span>{g} · {d.family}{d.status === 'borderline' && <span class="badge-borderline">borderline</span>}</p>
+        <h1>{d.name}</h1>
+        <p class="summary">{d.summary}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={readMore}>Read the full section →</a>
+          <a class="btn" href={`/atlas/#d=${d.id}`}>See it in the Atlas</a>
+        </div>
+      </div>
+      <div class="tech-media">
+        {s.media?.kind === 'video' && <Fragment set:html={embedCard(s.media.url, '', 0, '', s.media.thumb)} />}
+        {s.media?.kind === 'image' && <img class="hero-img" src={s.media.thumb} alt={`Example of ${d.name}`} decoding="async" />}
+        {!s.media && <div class="hero-ph" aria-hidden="true"></div>}
+      </div>
+    </header>
+
+    <section class="ratings" aria-labelledby="ratings-h">
+      <div class="ratings-head">
+        <h2 id="ratings-h">How it rates</h2>
+        <p class="muted">Qualitative, from the survey’s text, not lab benchmarks. Confidence: <strong class={`conf-${d.confidence}`}>{confWord}</strong>. <a href="/atlas/#about">About the scale</a></p>
+      </div>
+      <dl class="axes">
+        {SCORE_AXES.map(([k, label]: [string, string]) => (
+          <div class="axis">
+            <dt>{AXIS_FULL[k] ?? label}</dt>
+            <dd class="axis-val"><Rating axis={k} score={d.axes[k]?.score} /></dd>
+            <dd class="axis-note">{d.axes[k]?.note ?? 'Not stated in the source.'}</dd>
+          </div>
+        ))}
+        {CAT_AXES.map(([k, label]: [string, string]) => (
+          <div class="axis">
+            <dt>{AXIS_FULL[k] ?? label}</dt>
+            <dd class="axis-val">{d.axes[k]?.value ? <span class="chip">{CAT_LABELS[k][d.axes[k].value]}</span> : <span class="muted">—</span>}</dd>
+            <dd class="axis-note">{d.axes[k]?.note ?? 'Not stated in the source.'}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="correct">Think a rating is off? <a href={correctionUrl(d)}>Suggest a correction</a> (opens a pre-filled GitHub issue).</p>
+    </section>
+
+    {s.excerpt && (
+      <section class="excerpt">
+        <p class="eyebrow">From the survey{s.heading && ` · ${s.heading}`}</p>
+        <blockquote>{s.excerpt.length > 620 ? s.excerpt.slice(0, 600).replace(/\s+\S*$/, '') + '…' : s.excerpt}</blockquote>
+        <a href={readMore}>Continue reading →</a>
+      </section>
+    )}
+
+    <section class="similar">
+      <div class="section-head"><div><p class="eyebrow">Nearby in display-space</p><h2>Similar trade-offs</h2><p>Closest by overall rating profile: worth a look if this one doesn’t quite fit.</p></div></div>
+      <div class="tech-grid">{similar.map((o: any) => <TechCard d={o} />)}</div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tech { padding-top: 28px; }
+  .crumbs { font-size: 13.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+  .crumbs a { color: var(--muted); }
+  .tech-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; margin: 28px 0 56px; }
+  .fam { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin: 0 0 10px; flex-wrap: wrap; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; background: var(--g); }
+  h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -.035em; margin: 0 0 14px; }
+  .summary { font-size: 19px; color: var(--text-2); margin: 0 0 24px; max-width: 34rem; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tech-media :global(.embed) { margin: 0; }
+  .hero-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+  .hero-ph { aspect-ratio: 16/9; border-radius: var(--radius); background: radial-gradient(circle at 35% 40%, color-mix(in srgb, var(--g) 40%, transparent), transparent 60%), var(--panel); border: 1px solid var(--line); }
+  @media (max-width: 860px) { .tech-head { grid-template-columns: 1fr; } .tech-media { order: -1; } }
+
+  .ratings { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); }
+  .ratings-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ratings-head h2 { margin: 0; font-size: 22px; }
+  .ratings-head p { margin: 0; font-size: 14px; }
+  .conf-high { color: var(--good); } .conf-medium { color: var(--warn); } .conf-low { color: var(--bad); }
+  .axes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 32px; margin: 0; }
+  .axis { display: grid; grid-template-columns: 130px auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .axis dt { font-weight: 650; font-size: 14.5px; }
+  .axis dd { margin: 0; }
+  .axis-note { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .correct { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+
+  .excerpt { margin: 56px 0 0; max-width: var(--prose); }
+  .excerpt blockquote { margin: 0 0 12px; padding: 4px 0 4px 20px; border-left: 3px solid var(--g); font-size: 18px; line-height: 1.7; color: var(--text-2); }
+  .similar { margin-top: 72px; }
+</style>

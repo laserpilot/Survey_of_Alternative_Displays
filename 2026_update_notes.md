@@ -29,6 +29,8 @@ Have something to add? Open a pull request or drop it in the relevant list below
 * ⬜ [Acoustic levitation addition](https://www.acoustofab.co.uk/)
 * ⬜ [Meta Ray-Ban Display](https://www.meta.com/ai-glasses/meta-ray-ban-display-shiny-sand-transitions-and-neural-band-sand/)
 * ⬜ [Vacuum microfluidic multiplexing display](https://www.youtube.com/watch?v=VZ2ZcOzLnGg)
+* ⬜ Plasmonic color displays: color from metal nanostructures that resonate with light, not from pigment. Likely slots beside Structural / Photonic color in [electronic-paper-e-ink.md](alternative-displays/electronic-paper-e-ink.md).
+* ⬜ Cholesteric LCD (ChLCD), e.g. [Iris Ming Display](https://iris-opt.com/en/products/ming-display/): currently only a "See also" line in [electronic-paper-e-ink.md](alternative-displays/electronic-paper-e-ink.md). Expand into a real subsection (bistable, reflective, color without a backlight) and consider an Atlas entry.
 
 ### Open items left over from the 2024 cycle
 

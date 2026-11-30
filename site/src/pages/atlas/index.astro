@@ -1,0 +1,37 @@
+---
+// The interactive Atlas, reused as-is from comparison-tool/ (served at /atlas-app/ by symlink).
+// We lift its markup out of index.html so there is still exactly one copy of the tool.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import { REPO } from '../../lib/survey.mjs';
+
+const html = fs.readFileSync(path.join(REPO, 'comparison-tool/index.html'), 'utf8');
+const body = html.split(/<body>/)[1].split(/<footer class="site-footer">/)[0];
+const about = body.match(/<details class="disclaimer">[\s\S]*?<\/details>/)?.[0]?.replace('<details class="disclaimer">', '<details class="disclaimer" id="about">') ?? '';
+const tool = body.slice(body.indexOf('<div class="view-switch"'));
+---
+<Base title="Compare displays" description="Fifty-odd display technologies, rated by daylight, scale, resolution, transparency, cost and more. Sort, filter, plot the trade-offs.">
+  <link slot="head" rel="stylesheet" href="/atlas-app/styles.css" />
+  <div class="atlas-page">
+    <header class="atlas-head">
+      <p class="eyebrow">The Atlas</p>
+      <h1>Compare displays</h1>
+      <p class="lede">Four ways in: a sortable matrix, a trade-off explorer, a similarity map and guided stories. Click any display for its ratings and sources, or <a href="/atlas/all/">browse them as cards</a>.</p>
+      <Fragment set:html={about} />
+    </header>
+    <Fragment set:html={tool} />
+  </div>
+  <script is:inline>window.ATLAS_ENTRY_URL = function (row) { return '/atlas/' + row.id + '/'; };</script>
+  <script is:inline src="/atlas-app/displays.js"></script>
+  <script is:inline src="/atlas-app/app.js"></script>
+</Base>
+
+<style is:global>
+  /* the tool's own stylesheet styles <body>; keep the site's frame instead */
+  body { padding: 0 !important; font: 16px/1.6 var(--font) !important; }
+  .atlas-page { padding: 32px clamp(12px, 3vw, 32px) 0; }
+  .atlas-head { max-width: 1100px; margin: 0 auto 20px; }
+  .atlas-head h1 { font-size: clamp(32px, 5vw, 46px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 10px; }
+  .atlas-head .lede { color: var(--text-2); max-width: 62ch; margin: 0 0 14px; }
+</style>

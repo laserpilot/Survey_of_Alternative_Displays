@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSummary } from '../../lib/survey.mjs';
+const sections = loadSummary();
+---
+<Base title="The Survey">
+  <div class="wrap" style="padding-top:40px; max-width: 900px">
+    <p class="eyebrow">The Survey of Alternative Displays</p>
+    <h1 class="pg-title">Table of contents</h1>
+    <p class="pg-lede">The long-form guide, first written in 2015 and updated in 2022, 2024 and 2026. Start with the <a href="/introduction/">introduction</a> or jump to any chapter.</p>
+    <div class="toc">
+      {sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <ol>{s.pages.map((p) => <li><a href={p.route}>{p.title}</a></li>)}</ol>
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .pg-title { font-size: clamp(32px, 5vw, 46px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 10px; }
+  .pg-lede { color: var(--text-2); margin: 0 0 28px; }
+  .toc { columns: 2 320px; column-gap: 40px; }
+  .toc section { break-inside: avoid; margin-bottom: 28px; }
+  .toc h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent-2); margin: 0 0 8px; }
+  .toc ol { margin: 0; padding-left: 22px; color: var(--muted); }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--text); text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+</style>

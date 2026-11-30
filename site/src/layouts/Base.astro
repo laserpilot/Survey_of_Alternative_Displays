@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description?: string; image?: string; wide?: boolean }
+const { title, description = 'An open field guide to the ways we make light: from LED walls and fog screens to e-ink, drone swarms and actual holograms.', image = '/atlas-app/og-card.png' } = Astro.props;
+const here = Astro.url.pathname;
+const nav = [['/atlas/', 'Atlas'], ['/survey/', 'Survey'], ['/stories/', 'Stories'], ['/about/', 'About']];
+const full = title === 'The Display Atlas' ? title : `${title} · The Display Atlas`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href="/atlas-app/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL(image, Astro.site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="robots" content="noindex" /><!-- prototype -->
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="The Display Atlas, home">
+        <span class="brand-mark" aria-hidden="true"><i style="background:#f2c14e"></i><i style="background:#6ea8fe"></i><i style="background:#57d9a3"></i></span>
+        <span class="brand-text">The Display Atlas</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        {nav.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="site-foot">
+    <div class="wrap cols">
+      <div>
+        <h2>The Display Atlas</h2>
+        <p>An open survey of alternative displays, kept since 2015 by <a href="https://www.ablairneal.com">Blair Neal</a> with contributions from the community. Text and ratings are <a href="/about/#license">CC BY-NC-SA 4.0</a>; project media belongs to its creators.</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul><li><a href="/atlas/">Compare displays</a></li><li><a href="/survey/">Read the survey</a></li><li><a href="/stories/">Guided stories</a></li><li><a href="/2026-update-notes/">What's new</a></li></ul>
+      </div>
+      <div>
+        <h2>Contribute</h2>
+        <ul><li><a href="https://github.com/laserpilot/Survey_of_Alternative_Displays">GitHub</a></li><li><a href="https://github.com/laserpilot/Survey_of_Alternative_Displays/issues/new">Suggest a display</a></li><li><a href="https://laserpilot.github.io/interactive-installation-multitool/">Installation Multitool</a></li></ul>
+      </div>
+    </div>
+  </footer>
+  <script>
+    // Video cards load the real player only when clicked: fast pages, and no third-party
+    // tracking until someone asks for the video.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.embed-facade[data-embed]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.src = a.dataset.embed!;
+      f.allow = 'autoplay; fullscreen; picture-in-picture';
+      f.allowFullscreen = true;
+      f.title = a.getAttribute('aria-label') || 'Video';
+      a.replaceWith(f);
+      f.focus();
+    });
+  </script>
+</body>
+</html>

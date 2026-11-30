@@ -42,6 +42,17 @@
     for (var i = 0; i < 3; i++) s += '<span class="dot ' + (i < score ? "on" : "off") + '"></span>';
     return s + "</span>";
   }
+  // Cost reads as $ … $$$$ in neutral ink: more = pricier, never "better".
+  function costGlyphs(score) {
+    if (score === null) return '<span class="muted" title="not stated in the source">—</span>';
+    var n = score + 1, words = ["DIY / cheap", "moderate", "expensive", "premium / six-figure+"][score];
+    return '<span class="cost" role="img" aria-label="cost: ' + words + '" title="' + words + '">' +
+      '<span class="c-on">' + "$$$$".slice(0, n) + '</span><span class="c-off">' + "$$$$".slice(n) + "</span></span>";
+  }
+  function cellHtml(row, col) {
+    if (col.key === "cost") return costGlyphs(scoreOf(row, "cost"));
+    return col.type === "score" ? dots(scoreOf(row, col.key)) : catChip(col.key, valueOf(row, col.key));
+  }
   function catChip(key, value) {
     if (!value) return '<span class="muted" title="not stated in the source">—</span>';
     var label = (CAT_LABELS[key] && CAT_LABELS[key][value]) || value;
@@ -56,6 +67,10 @@
   // ----- state --------------------------------------------------------------
   var sortKey = "name", sortDir = 1; // 1 asc, -1 desc
   var els = {};
+  var openId = null;          // display shown in the detail drawer
+  var currentView = "matrix";
+  var currentStory = null;
+  var lastFocus = null;       // element to return focus to when the drawer closes
 
   var CONF_RANK = { high: 0, medium: 1, low: 2 };
 
@@ -128,11 +143,12 @@
       th.setAttribute("role", "button");
       th.title = (col.hint || col.label) + " — click to sort";
       var arrow = (sortKey === col.key) ? (sortDir === 1 ? " ▲" : " ▼") : "";
+      th.setAttribute("aria-sort", sortKey === col.key ? (sortDir === 1 ? "ascending" : "descending") : "none");
       th.innerHTML = esc(col.label) + '<span class="arrow">' + arrow + "</span>";
       function doSort() {
         if (sortKey === col.key) sortDir *= -1;
         else { sortKey = col.key; sortDir = (col.key === "name") ? 1 : -1; } // scores default high→low
-        render();
+        render(); syncHash();
       }
       th.addEventListener("click", doSort);
       th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doSort(); } });
@@ -155,15 +171,18 @@
         prevTier = tier;
       }
       tr.tabIndex = 0;
+      tr.setAttribute("data-id", row.id);
+      tr.setAttribute("aria-label", row.name + (row.status === "borderline" ? " (borderline)" : "") + " — open details");
+      if (row.id === openId) tr.className += " is-open";
       var html = '<td class="name-cell"><span class="name">' + esc(row.name) + "</span>" +
                  (row.status === "borderline" ? '<span class="badge badge-borderline" title="Real but pre-commercial / niche">borderline</span>' : "") +
                  '<span class="family">' + esc(row.family) + "</span></td>";
       COLUMNS.forEach(function (col) {
-        html += "<td>" + (col.type === "score" ? dots(scoreOf(row, col.key)) : catChip(col.key, valueOf(row, col.key))) + "</td>";
+        html += '<td data-label="' + esc(col.label) + '">' + cellHtml(row, col) + "</td>";
       });
       tr.innerHTML = html;
       tr.addEventListener("click", function () { showDetail(row); });
-      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") showDetail(row); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDetail(row); } });
       tb.appendChild(tr);
     });
   }
@@ -174,31 +193,158 @@
     renderHead();
     renderBody(rows);
     els.count.textContent = rows.length + " of " + DATA.length + " technologies";
+    var active = activeFilterCount(f);
+    els.ftCount.textContent = active ? "· " + active + " active · " + rows.length + " shown" : "· " + rows.length + " shown";
+    if (els.sortBy) els.sortBy.value = sortKey + ":" + sortDir;
+  }
+  function activeFilterCount(f) {
+    return (f.q ? 1 : 0) + (f.family ? 1 : 0) + (f.availability ? 1 : 0) + f.minScores.length;
   }
 
-  function showDetail(row) {
+  function showDetail(row, opts) {
+    opts = opts || {};
     var d = els.detail;
+    if (d.hidden) lastFocus = document.activeElement;
+    openId = row.id;
     var rowsHtml = COLUMNS.map(function (col) {
       var a = axisOf(row, col.key);
-      var val = (col.type === "score") ? dots(scoreOf(row, col.key)) : catChip(col.key, valueOf(row, col.key));
       var note = a.note ? esc(a.note) : '<span class="muted">not stated</span>';
       return '<div class="d-axis"><div class="d-axis-name">' + esc(AXIS_DESC[col.key] || col.label) +
-             "</div><div class=\"d-axis-val\">" + val + '</div><div class="d-axis-note">' + note + "</div></div>";
+             "</div><div class=\"d-axis-val\">" + cellHtml(row, col) + '</div><div class="d-axis-note">' + note + "</div></div>";
     }).join("");
     d.innerHTML =
-      '<button class="d-close" type="button" aria-label="Close">×</button>' +
-      '<h2>' + esc(row.name) +
+      '<button class="d-close" type="button" aria-label="Close details">×</button>' +
+      '<h2 id="d-title">' + esc(row.name) +
       (row.status === "borderline" ? ' <span class="badge badge-borderline">borderline</span>' : "") + "</h2>" +
       '<p class="d-summary">' + esc(row.summary) + "</p>" +
       '<p class="d-meta">Family: <strong>' + esc(row.family) + "</strong> · Confidence in ratings: " +
       '<strong class="conf conf-' + row.confidence + '">' + esc(row.confidence) + "</strong></p>" +
       '<div class="d-axes">' + rowsHtml + "</div>" +
       '<p class="d-links">' +
-      '<a href="' + esc(row.gitbookUrl) + '" target="_blank" rel="noopener">Read full section ↗</a>' +
+      entryLink(row) +
       '<span class="d-source">source: <code>' + esc(row.source) + "</code></span></p>";
     d.hidden = false;
-    d.querySelector(".d-close").addEventListener("click", function () { d.hidden = true; });
-    d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    els.backdrop.hidden = false;
+    d.scrollTop = 0;
+    d.querySelector(".d-close").addEventListener("click", function () { closeDetail(); });
+    markOpenRow();
+    d.querySelector(".d-close").focus({ preventScroll: true });
+    if (!opts.fromHash) syncHash(true);
+  }
+
+  // A host page (e.g. the standalone site) can set window.ATLAS_ENTRY_URL(row) to link
+  // entries to its own pages; on its own the tool links to the GitBook chapter.
+  function entryLink(row) {
+    if (typeof window.ATLAS_ENTRY_URL === "function") {
+      return '<a href="' + esc(window.ATLAS_ENTRY_URL(row)) + '">Full entry, pictures &amp; sources →</a>';
+    }
+    return '<a href="' + esc(row.gitbookUrl) + '" target="_blank" rel="noopener">Read full section ↗</a>';
+  }
+
+  function closeDetail(opts) {
+    opts = opts || {};
+    if (els.detail.hidden) return;
+    els.detail.hidden = true;
+    els.backdrop.hidden = true;
+    openId = null;
+    markOpenRow();
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
+    if (!opts.fromHash) syncHash();
+  }
+
+  function markOpenRow() {
+    Array.prototype.forEach.call(els.body.querySelectorAll("tr"), function (tr) {
+      tr.classList.toggle("is-open", tr.getAttribute("data-id") === openId);
+    });
+  }
+
+  // keep keyboard focus inside the open drawer
+  function trapFocus(e) {
+    if (els.detail.hidden || e.key !== "Tab") return;
+    var f = els.detail.querySelectorAll("a[href], button, [tabindex]:not([tabindex='-1'])");
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  // ----- URL state ------------------------------------------------------------
+  // Everything shareable lives in the hash, e.g.
+  //   #d=drone-swarm            open an entry
+  //   #story=daylight           open a guided story
+  //   #view=tensions&x=cost&y=scale&fx=1
+  //   #see=2&av=buy&sort=ambientLight&dir=-1
+  var applyingHash = false;
+  var FILTER_PARAMS = [
+    { p: "q",    id: "search" }, { p: "fam", id: "filter-family" }, { p: "av", id: "filter-availability" },
+    { p: "day",  id: "min-ambient" }, { p: "see", id: "min-transparency" }, { p: "scale", id: "min-scale" }
+  ];
+
+  function buildHash() {
+    var p = new URLSearchParams();
+    if (currentStory) p.set("story", currentStory);
+    else if (currentView !== "matrix") p.set("view", currentView);
+    if (currentView === "tensions" && !currentStory) {
+      p.set("x", tState.x); p.set("y", tState.y);
+      if (tState.flipX) p.set("fx", "1");
+      if (tState.flipY) p.set("fy", "1");
+    }
+    if (currentView === "matrix") {
+      FILTER_PARAMS.forEach(function (fp) {
+        var v = document.getElementById(fp.id).value.trim();
+        if (v && v !== "0") p.set(fp.p, v);
+      });
+      if (sortKey !== "name" || sortDir !== 1) { p.set("sort", sortKey); p.set("dir", String(sortDir)); }
+    }
+    if (openId) p.set("d", openId);
+    return p.toString();
+  }
+
+  // push = new history entry (opening things), otherwise replace (typing, filtering)
+  function syncHash(push) {
+    if (applyingHash) return;
+    var h = buildHash(), want = h ? "#" + h : "";
+    if (want === location.hash) return;
+    var url = location.pathname + location.search + want;
+    history[push ? "pushState" : "replaceState"](null, "", url);
+  }
+
+  function applyHash() {
+    var p = new URLSearchParams(location.hash.replace(/^#/, ""));
+    applyingHash = true;
+    try {
+      FILTER_PARAMS.forEach(function (fp) {
+        var el = document.getElementById(fp.id), v = p.get(fp.p);
+        if (el.tagName === "SELECT") {
+          var ok = v && Array.prototype.some.call(el.options, function (o) { return o.value === v; });
+          el.value = ok ? v : (el.querySelector("option") ? el.querySelector("option").value : "");
+        } else el.value = v || "";
+      });
+      var sk = p.get("sort");
+      if (sk && (sk === "name" || colByKey(sk))) { sortKey = sk; sortDir = p.get("dir") === "1" ? 1 : -1; }
+      else { sortKey = "name"; sortDir = 1; }
+      render();
+
+      var story = p.get("story");
+      if (story && STORIES.some(function (st) { return st.id === story; })) {
+        openStory(story);
+      } else {
+        var v = p.get("view");
+        if (v === "tensions") {
+          if (p.get("x") && colByKey(p.get("x"))) tState.x = p.get("x");
+          if (p.get("y") && colByKey(p.get("y"))) tState.y = p.get("y");
+          tState.flipX = p.get("fx") === "1"; tState.flipY = p.get("fy") === "1";
+          syncTensionControls();
+          if (tEl.story) tEl.story.hidden = true;
+          tEl.caption.hidden = true;
+        }
+        showView(["matrix", "tensions", "constellation", "stories"].indexOf(v) >= 0 ? v : "matrix");
+      }
+
+      var d = p.get("d"), row = d && rowById(d);
+      if (row) showDetail(row, { fromHash: true }); else closeDetail({ fromHash: true });
+    } finally { applyingHash = false; }
   }
 
   // ----- init ---------------------------------------------------------------
@@ -210,8 +356,37 @@
       headRow: document.getElementById("head-row"),
       body: document.getElementById("body"),
       count: document.getElementById("count"),
-      detail: document.getElementById("detail")
+      detail: document.getElementById("detail"),
+      backdrop: document.getElementById("detail-backdrop"),
+      sortBy: document.getElementById("sort-by"),
+      ftCount: document.getElementById("ft-count")
     };
+
+    // narrow-screen sort dropdown mirrors the clickable column headers
+    var sortOpts = [{ v: "name:1", t: "Name (A–Z)" }].concat(COLUMNS.map(function (c) {
+      return { v: c.key + ":-1", t: c.label + (c.key === "cost" ? " (priciest first)" : " (most first)") };
+    }));
+    sortOpts.forEach(function (o) {
+      var op = document.createElement("option"); op.value = o.v; op.textContent = o.t; els.sortBy.appendChild(op);
+    });
+    els.sortBy.addEventListener("change", function () {
+      var parts = els.sortBy.value.split(":"); sortKey = parts[0]; sortDir = parseInt(parts[1], 10);
+      render(); syncHash();
+    });
+
+    // narrow-screen filter toggle
+    var ft = document.getElementById("filters-toggle"), ctr = document.getElementById("controls");
+    ctr.classList.add("collapsed");
+    ft.addEventListener("click", function () {
+      var open = ctr.classList.toggle("collapsed") === false;
+      ft.setAttribute("aria-expanded", String(open));
+    });
+
+    els.backdrop.addEventListener("click", function () { closeDetail(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !els.detail.hidden) { e.preventDefault(); closeDetail(); }
+      trapFocus(e);
+    });
 
     // populate family dropdown
     var families = DATA.map(function (r) { return r.family; })
@@ -221,23 +396,27 @@
       els.family.appendChild(o);
     });
 
+    function filterChanged() { render(); syncHash(); }
     [els.search, els.family, els.availability].forEach(function (el) {
-      el.addEventListener("input", render); el.addEventListener("change", render);
+      el.addEventListener("input", filterChanged); el.addEventListener("change", filterChanged);
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-axis]"), function (sel) {
-      sel.addEventListener("change", render);
+      sel.addEventListener("change", filterChanged);
     });
     document.getElementById("reset").addEventListener("click", function () {
       els.search.value = ""; els.family.value = ""; els.availability.value = "";
       Array.prototype.forEach.call(document.querySelectorAll("[data-axis]"), function (s) { s.value = "0"; });
-      els.detail.hidden = true;
-      render();
+      sortKey = "name"; sortDir = 1;
+      closeDetail({ fromHash: true });
+      render(); syncHash();
     });
 
     setupViews();
     initTensions();
     initConstellation();
-    render();
+    applyHash();
+    window.addEventListener("popstate", applyHash);
+    window.addEventListener("hashchange", applyHash); // hand-edited URLs
   }
 
   // ===== Tensions view (scatter + Pareto frontier + insight) ================
@@ -405,6 +584,13 @@
     tEl.legend.innerHTML = lh;
   }
 
+  function syncTensionControls() {
+    tEl.x.value = tState.x; tEl.y.value = tState.y;
+    tEl.fx.textContent = tState.flipX ? "▼" : "▲"; tEl.fy.textContent = tState.flipY ? "▼" : "▲";
+    tEl.fx.setAttribute("aria-label", "Flip horizontal axis direction (" + (tState.flipX ? "less is better" : "more is better") + ")");
+    tEl.fy.setAttribute("aria-label", "Flip vertical axis direction (" + (tState.flipY ? "less is better" : "more is better") + ")");
+  }
+
   function initTensions() {
     tEl.x = document.getElementById("tns-x"); tEl.y = document.getElementById("tns-y");
     tEl.fx = document.getElementById("tns-fx"); tEl.fy = document.getElementById("tns-fy");
@@ -412,7 +598,7 @@
     tEl.insight = document.getElementById("tns-insight"); tEl.missing = document.getElementById("tns-missing");
     tEl.caption = document.getElementById("tns-caption");
     tEl.story = document.getElementById("tns-story");
-    function clearCaption() { tEl.caption.hidden = true; tEl.caption.textContent = ""; if (tEl.story) tEl.story.hidden = true; }
+    function clearCaption() { tEl.caption.hidden = true; tEl.caption.textContent = ""; if (tEl.story) tEl.story.hidden = true; currentStory = null; }
 
     PLOT_AXES.forEach(function (k) {
       var label = axisMeta(k).label;
@@ -421,20 +607,22 @@
       });
     });
     tEl.x.value = tState.x; tEl.y.value = tState.y;
-    tEl.x.addEventListener("change", function () { tState.x = tEl.x.value; clearCaption(); renderTensions(); });
-    tEl.y.addEventListener("change", function () { tState.y = tEl.y.value; clearCaption(); renderTensions(); });
-    tEl.fx.addEventListener("click", function () { tState.flipX = !tState.flipX; tEl.fx.textContent = tState.flipX ? "▼" : "▲"; clearCaption(); renderTensions(); });
-    tEl.fy.addEventListener("click", function () { tState.flipY = !tState.flipY; tEl.fy.textContent = tState.flipY ? "▼" : "▲"; clearCaption(); renderTensions(); });
+    syncTensionControls();
+    function changed() { clearCaption(); syncTensionControls(); renderTensions(); syncHash(); }
+    tEl.x.addEventListener("change", function () { tState.x = tEl.x.value; changed(); });
+    tEl.y.addEventListener("change", function () { tState.y = tEl.y.value; changed(); });
+    tEl.fx.addEventListener("click", function () { tState.flipX = !tState.flipX; changed(); });
+    tEl.fy.addEventListener("click", function () { tState.flipY = !tState.flipY; changed(); });
 
     Array.prototype.forEach.call(document.querySelectorAll(".preset"), function (b) {
       b.addEventListener("click", function () {
         var p = PRESETS[b.getAttribute("data-preset")]; if (!p) return;
         tState.x = p.x; tState.y = p.y; tState.flipX = p.fx; tState.flipY = p.fy;
-        tEl.x.value = p.x; tEl.y.value = p.y;
-        tEl.fx.textContent = p.fx ? "▼" : "▲"; tEl.fy.textContent = p.fy ? "▼" : "▲";
+        syncTensionControls();
         tEl.caption.textContent = p.cap || ""; tEl.caption.hidden = !p.cap;
         if (tEl.story) tEl.story.hidden = true;
-        renderTensions();
+        currentStory = null;
+        renderTensions(); syncHash();
       });
     });
 
@@ -480,14 +668,16 @@
   function openStory(id) {
     var st = STORIES.filter(function (s) { return s.id === id; })[0]; if (!st) return;
     tState.x = st.x; tState.y = st.y; tState.flipX = !!st.flipX; tState.flipY = !!st.flipY;
-    tEl.x.value = st.x; tEl.y.value = st.y;
-    tEl.fx.textContent = st.flipX ? "▼" : "▲"; tEl.fy.textContent = st.flipY ? "▼" : "▲";
+    syncTensionControls();
     tEl.caption.hidden = true; tEl.caption.textContent = "";
     tEl.story.hidden = false;
     tEl.story.innerHTML = '<button class="story-back" type="button">‹ All stories</button>' +
-      '<h3>' + esc(st.title) + '</h3><div class="story-body">' + st.body + '</div>';
-    tEl.story.querySelector(".story-back").addEventListener("click", function () { showView("stories"); });
+      '<h3>' + esc(st.title) + '</h3><div class="story-body">' + st.body + '</div>' +
+      '<p class="story-share muted">Link to this story: <a href="#story=' + esc(st.id) + '">#story=' + esc(st.id) + '</a></p>';
+    tEl.story.querySelector(".story-back").addEventListener("click", function () { currentStory = null; showView("stories"); syncHash(true); });
+    currentStory = st.id;
     showView("tensions"); // renders the plot for the story's axes
+    syncHash(true);
   }
 
   // ===== Constellation view (PCA "map of display-space") ====================
@@ -642,18 +832,35 @@
       stories:      { tab: byId("tab-stories"),      view: byId("view-stories") }
     };
     function show(name) {
+      currentView = name;
+      if (name !== "tensions") currentStory = null;
       Object.keys(views).forEach(function (k) {
         var on = k === name;
         views[k].view.hidden = !on;
         views[k].tab.classList.toggle("active", on);
         views[k].tab.setAttribute("aria-selected", on);
+        views[k].tab.tabIndex = on ? 0 : -1;
       });
       if (name === "tensions") renderTensions();
       if (name === "constellation") renderConstellation();
       if (name === "stories") renderStories();
     }
     showView = show;
-    Object.keys(views).forEach(function (k) { views[k].tab.addEventListener("click", function () { show(k); }); });
+    var order = Object.keys(views);
+    order.forEach(function (k, i) {
+      views[k].tab.addEventListener("click", function () {
+        if (k === "tensions") { currentStory = null; if (tEl.story) tEl.story.hidden = true; }
+        show(k); syncHash(true);
+      });
+      // WAI-ARIA tabs: arrow keys move between tabs
+      views[k].tab.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? order.length - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        var next = order[(j + order.length) % order.length];
+        show(next); syncHash(true); views[next].tab.focus();
+      });
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
